@@ -1,0 +1,52 @@
+# Káves
+
+Kostra mobilní webové aplikace pro zapisování kávy a hlídání denního limitu kofeinu.
+
+## Spuštění
+
+Stačí otevřít `index.html` v prohlížeči. Pro lokální server (kvůli manifestu a localStorage):
+
+```bash
+python3 -m http.server 4173
+# http://localhost:4173
+```
+
+## Struktura
+
+```
+index.html            obrazovky Dnes / Historie / Nastavení, bottom sheet, navigace
+css/styles.css        design systém, glass povrchy, animace, responsivita
+js/app.js             stav, localStorage, přepínání obrazovek, zápis kávy
+assets/               logo, ikona, PWA ikony
+manifest.webmanifest  ikona a chování po přidání na plochu
+Media/                původní podklady (paleta, logo)
+```
+
+## Barevná paleta
+
+| Token | Barva | Použití |
+| --- | --- | --- |
+| `--cream` | `#f1e2d1` | podklad, text na tmavém |
+| `--sand` | `#dcc3aa` | jemné plochy, texty, dial |
+| `--wine` | `#810b38` | primární akce, akcenty |
+| `--cocoa` | `#541a1a` | tmavé gradienty |
+| `--espresso` | `#2a0d12` | **přidaný tón** pro hloubku hero karty a hlavní text |
+
+Logo je dvoubarevné (sand + wine), proto je umístěné na tmavé hero kartě, kde je dobře čitelné.
+
+## Rozvržení hlavní obrazovky
+
+- horních **60 %**: hero karta s logem, avatar/mozek (zatím ikona kávového zrna), progresivní ring a dnešní mg
+- spodních **40 %**: velké tlačítko „Přidat kávu“ + kruhové tlačítko „Historie“
+- spodní plovoucí tab bar: Dnes / Historie / Nastavení
+
+## Co je zatím mock
+
+- avatar mozku bude nahrazen finálním vizuálem
+- účty, synchronizace a backend nejsou řešené — data jsou jen v `localStorage`
+- připomínky jsou zatím pouze vizuální preference
+- historie má připravený graf i seznam záznamů; naplní se zápisy
+
+## Další krok
+
+Napojení avataru na data (nálada/hladina kofeinu), potom backend a synchronizace.

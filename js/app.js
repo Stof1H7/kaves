@@ -1,0 +1,588 @@
+/* ============================================================
+   Káves — app logic (kostra)
+   Zatím bez účtů a cloudu. Záznamy a nastavení se ukládají
+   do localStorage, aby šla kostra hned používat.
+   ============================================================ */
+
+(() => {
+  "use strict";
+
+  const STORAGE = {
+    entries: "kaves.entries.v1",
+    limit: "kaves.limit.v1",
+    prefs: "kaves.prefs.v1",
+  };
+
+  const DEFAULT_LIMIT = 400;
+  const MIN_LIMIT = 100;
+  const MAX_LIMIT = 800;
+  const LIMIT_STEP = 25;
+
+  const COFFEES = [
+    { name: "Espresso", mg: 63 },
+    { name: "Flat white", mg: 130 },
+    { name: "Latte", mg: 150 },
+    { name: "Filtr", mg: 120 },
+  ];
+
+  const WEEKDAYS = ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"];
+
+  /* ---------- Bezpečný storage ---------- */
+
+  const storage = {
+    read(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    },
+    write(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        /* Soukromý režim — aplikace funguje i bez ukládání. */
+      }
+    },
+  };
+
+  function loadEntries() {
+    const raw = storage.read(STORAGE.entries, []);
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter(
+        (item) =>
+          item &&
+          typeof item.name === "string" &&
+          Number.isFinite(item.mg) &&
+          typeof item.at === "string" &&
+          !Number.isNaN(new Date(item.at).getTime())
+      )
+      .map((item) => ({
+        id: String(item.id || item.at),
+        name: item.name,
+        mg: Math.max(0, Math.round(item.mg)),
+        at: item.at,
+      }));
+  }
+
+  function loadLimit() {
+    const raw = Number(storage.read(STORAGE.limit, DEFAULT_LIMIT));
+    if (!Number.isFinite(raw)) return DEFAULT_LIMIT;
+    return clampLimit(raw);
+  }
+
+  function loadPrefs() {
+    const raw = storage.read(STORAGE.prefs, {});
+    return {
+      reminders: Boolean(raw && raw.reminders),
+    };
+  }
+
+  function clampLimit(value) {
+    const stepped = Math.round(value / LIMIT_STEP) * LIMIT_STEP;
+    return Math.min(MAX_LIMIT, Math.max(MIN_LIMIT, stepped));
+  }
+
+  /* ---------- Stav ---------- */
+
+  const state = {
+    entries: loadEntries(),
+    limit: loadLimit(),
+    prefs: loadPrefs(),
+    selected: COFFEES[0],
+    screen: "home",
+    lastFocus: null,
+  };
+
+  /* ---------- DOM ---------- */
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const els = {
+    screens: $$(".screen"),
+    tabs: $$(".tab"),
+    heroDate: $("#heroDate"),
+    homeMg: $("#homeMg"),
+    homeLimit: $("#homeLimit"),
+    homeRemaining: $("#homeRemaining"),
+    homeCups: $("#homeCups"),
+    homeWeekMg: $("#homeWeekMg"),
+    homeWeekCups: $("#homeWeekCups"),
+    homeSpark: $("#homeSpark"),
+    dial: $("#caffeineDial"),
+    ring: $("#ringProgress"),
+    marker: $("#ringMarker"),
+    weekMg: $("#weekMg"),
+    weekCups: $("#weekCups"),
+    weekAvg: $("#weekAvg"),
+    statCard: $(".stat-card"),
+    chart: $("#weekChart"),
+    chartLimit: $("#chartLimit"),
+    todayCount: $("#todayCount"),
+    todayEntries: $("#todayEntries"),
+    limitValue: $("#limitValue"),
+    reminders: $("#toggleReminders"),
+    overlay: $("#overlay"),
+    sheet: $(".sheet"),
+    sheetTime: $("#sheetTime"),
+    sheetRemaining: $("#sheetRemaining"),
+    save: $("#saveCoffee"),
+    coffeeGrid: $("#coffeeGrid"),
+    coffees: $$(".coffee"),
+    toast: $("#toast"),
+  };
+
+  /* ---------- Datum a čísla ---------- */
+
+  function dayKey(date) {
+    const d = new Date(date);
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+
+  function startOfDay(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function isToday(date) {
+    return dayKey(date) === dayKey(new Date());
+  }
+
+  function formatHeroDate() {
+    const d = new Date();
+    return `${WEEKDAYS[d.getDay()]} ${d.getDate()}. ${d.getMonth() + 1}.`;
+  }
+
+  function formatTime(date) {
+    return new Date(date).toLocaleTimeString("cs-CZ", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  function pluralCups(count) {
+    if (count === 1) return "káva";
+    if (count >= 2 && count <= 4) return "kávy";
+    return "káv";
+  }
+
+  function entriesForDay(date) {
+    const key = dayKey(date);
+    return state.entries
+      .filter((entry) => dayKey(entry.at) === key)
+      .sort((a, b) => new Date(b.at) - new Date(a.at));
+  }
+
+  function totalForDay(date) {
+    return entriesForDay(date).reduce((sum, entry) => sum + entry.mg, 0);
+  }
+
+  function todayTotals() {
+    const entries = entriesForDay(new Date());
+    return {
+      entries,
+      mg: entries.reduce((sum, entry) => sum + entry.mg, 0),
+      cups: entries.length,
+    };
+  }
+
+  function weekData() {
+    const days = [];
+    const base = startOfDay(new Date());
+
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const d = new Date(base);
+      d.setDate(d.getDate() - offset);
+      const entries = entriesForDay(d);
+      days.push({
+        date: d,
+        mg: entries.reduce((sum, entry) => sum + entry.mg, 0),
+        cups: entries.length,
+      });
+    }
+
+    return {
+      days,
+      mg: days.reduce((sum, day) => sum + day.mg, 0),
+      cups: days.reduce((sum, day) => sum + day.cups, 0),
+    };
+  }
+
+  function renderMiniSpark(days) {
+    const max = Math.max(state.limit, ...days.map((day) => day.mg), 1);
+    const bars = days.map((day) => {
+      const bar = document.createElement("i");
+      bar.className = day.mg > 0 ? "" : "is-empty";
+      if (isToday(day.date)) bar.classList.add("is-today");
+      bar.style.height = `${day.mg > 0 ? Math.max(12, (day.mg / max) * 100) : 6}%`;
+      return bar;
+    });
+    els.homeSpark.replaceChildren(...bars);
+  }
+
+  /* ---------- Hlavní render ---------- */
+
+  function render() {
+    renderHome();
+    renderHistory();
+    renderSettings();
+    renderSheetMeta();
+  }
+
+  function renderHome() {
+    const { entries, mg, cups } = todayTotals();
+    const week = weekData();
+    const remaining = state.limit - mg;
+    const pct = Math.min(100, (mg / state.limit) * 100);
+
+    els.homeMg.textContent = String(mg);
+    els.homeLimit.textContent = String(state.limit);
+    els.homeCups.textContent = `${cups} ${pluralCups(cups)}`;
+    els.homeWeekMg.textContent = String(week.mg);
+    els.homeWeekCups.textContent = `${week.cups} ${pluralCups(week.cups)}`;
+    renderMiniSpark(week.days);
+
+    if (remaining > 0) {
+      els.homeRemaining.textContent = `Zbývá ${remaining} mg do denního limitu`;
+    } else if (remaining === 0) {
+      els.homeRemaining.textContent = "Denní limit je přesně naplněn";
+    } else {
+      els.homeRemaining.textContent = `O ${Math.abs(remaining)} mg nad denním limitem`;
+    }
+
+    els.dial.setAttribute("aria-valuemax", String(state.limit));
+    els.dial.setAttribute("aria-valuenow", String(mg));
+    els.dial.setAttribute(
+      "aria-valuetext",
+      `${mg} z ${state.limit} miligramů kofeinu, ${cups} ${pluralCups(cups)}`
+    );
+
+    els.ring.style.strokeDashoffset = String(100 - pct);
+    els.marker.style.opacity = entries.length ? "0.95" : "0.7";
+
+    const angle = (pct / 100) * 360 - 90;
+    const rad = (angle * Math.PI) / 180;
+    els.marker.setAttribute("cx", String(50 + 46.5 * Math.cos(rad)));
+    els.marker.setAttribute("cy", String(50 + 46.5 * Math.sin(rad)));
+  }
+
+  function renderHistory() {
+    const week = weekData();
+    const avg = Math.round(week.mg / week.days.length);
+
+    els.weekMg.textContent = String(week.mg);
+    els.weekCups.textContent = `${week.cups} ${pluralCups(week.cups)}`;
+    els.weekAvg.textContent = String(avg);
+    els.chartLimit.textContent = `limit ${state.limit} mg`;
+    els.statCard.classList.toggle("is-empty", week.mg === 0);
+
+    renderChart(week.days);
+    renderTodayEntries();
+  }
+
+  function renderChart(days) {
+    const max = Math.max(state.limit, ...days.map((day) => day.mg), 1);
+    els.chart.replaceChildren();
+
+    days.forEach((day, index) => {
+      const wrap = document.createElement("div");
+      wrap.className = "chart__day";
+      if (isToday(day.date)) wrap.classList.add("chart__day--today");
+
+      const barwrap = document.createElement("div");
+      barwrap.className = "chart__barwrap";
+
+      if (day.mg > 0) {
+        const value = document.createElement("span");
+        value.className = "chart__value";
+        value.textContent = String(day.mg);
+        barwrap.append(value);
+      }
+
+      const bar = document.createElement("div");
+      bar.className = "chart__bar" + (day.mg > 0 ? "" : " chart__bar--empty");
+      if (isToday(day.date) && day.mg > 0) bar.classList.add("chart__bar--today");
+      bar.style.height = `${day.mg > 0 ? Math.max(8, (day.mg / max) * 100) : 4}%`;
+      bar.style.setProperty("--i", String(index));
+      bar.title = `${WEEKDAYS[day.date.getDay()]} ${day.date.getDate()}. ${day.date.getMonth() + 1}. · ${day.mg} mg`;
+      barwrap.append(bar);
+
+      const label = document.createElement("span");
+      label.className = "chart__label";
+      label.textContent = WEEKDAYS[day.date.getDay()];
+
+      wrap.append(barwrap, label);
+      els.chart.append(wrap);
+    });
+  }
+
+  function renderTodayEntries() {
+    const { entries, cups } = todayTotals();
+    els.todayCount.textContent = `${cups} ${pluralCups(cups)}`;
+
+    if (!entries.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = `
+        <span class="empty__icon">
+          <svg class="icon"><use href="#i-cup"></use></svg>
+        </span>
+        <p class="empty__title">Zatím žádná káva</p>
+        <p class="empty__text">Až zapíšeš první šálek, objeví se tady.</p>
+        <button class="btn-soft" type="button" data-open-sheet>
+          <svg class="icon"><use href="#i-plus"></use></svg>
+          Zapsat kávu
+        </button>`;
+      els.todayEntries.replaceChildren(empty);
+      return;
+    }
+
+    const list = document.createDocumentFragment();
+
+    entries.forEach((entry) => {
+      const row = document.createElement("div");
+      row.className = "entry";
+
+      const icon = document.createElement("span");
+      icon.className = "entry__icon";
+      icon.innerHTML = '<svg class="icon"><use href="#i-cup"></use></svg>';
+
+      const text = document.createElement("div");
+      text.className = "entry__text";
+
+      const name = document.createElement("span");
+      name.className = "entry__name";
+      name.textContent = entry.name;
+
+      const time = document.createElement("span");
+      time.className = "entry__time";
+      time.textContent = formatTime(entry.at);
+
+      text.append(name, time);
+
+      const mg = document.createElement("span");
+      mg.className = "entry__mg";
+      mg.textContent = `${entry.mg} mg`;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "entry__delete";
+      remove.setAttribute("aria-label", `Smazat ${entry.name}`);
+      remove.dataset.deleteId = entry.id;
+      remove.innerHTML = '<svg class="icon"><use href="#i-trash"></use></svg>';
+
+      row.append(icon, text, mg, remove);
+      list.append(row);
+    });
+
+    els.todayEntries.replaceChildren(list);
+  }
+
+  function renderSettings() {
+    els.limitValue.textContent = String(state.limit);
+    els.reminders.checked = state.prefs.reminders;
+  }
+
+  /* ---------- Ring ---------- */
+
+  function renderSheetMeta() {
+    const selected = state.selected || COFFEES[0];
+    const mg = Number(selected.mg) || 0;
+    const remaining = state.limit - totalForDay(new Date()) - mg;
+
+    els.sheetRemaining.textContent =
+      remaining >= 0 ? `${remaining} mg` : `překročeno o ${Math.abs(remaining)} mg`;
+    els.sheetTime.textContent = "Teď";
+  }
+
+  /* ---------- Navigace ---------- */
+
+  function setScreen(name, options = {}) {
+    if (!["home", "history", "settings"].includes(name)) return;
+
+    state.screen = name;
+    els.screens.forEach((screen) => {
+      const active = screen.dataset.screen === name;
+      screen.hidden = !active;
+      screen.classList.toggle("is-active", active);
+      if (active && options.scrollTop !== false) screen.scrollTop = 0;
+    });
+
+    els.tabs.forEach((tab) => {
+      const active = tab.dataset.screenTarget === name;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+
+    render();
+  }
+
+  /* ---------- Bottom sheet ---------- */
+
+  function openSheet(opener) {
+    state.lastFocus = opener || document.activeElement;
+    els.overlay.hidden = false;
+
+    renderSheetMeta();
+    window.requestAnimationFrame(() => {
+      ($(".coffee.is-selected") || els.coffees[0])?.focus({ preventScroll: true });
+    });
+  }
+
+  function closeSheet() {
+    if (els.overlay.hidden) return;
+    els.overlay.hidden = true;
+    if (state.lastFocus && typeof state.lastFocus.focus === "function") {
+      state.lastFocus.focus({ preventScroll: true });
+    }
+  }
+
+  function selectCoffee(button) {
+    if (!button) return;
+    state.selected = {
+      name: button.dataset.name,
+      mg: Number(button.dataset.mg),
+    };
+
+    els.coffees.forEach((coffee) => {
+      const selected = coffee === button;
+      coffee.classList.toggle("is-selected", selected);
+      coffee.setAttribute("aria-checked", String(selected));
+    });
+
+    renderSheetMeta();
+  }
+
+  function saveCoffee() {
+    const selected = state.selected || COFFEES[0];
+    const entry = {
+      id:
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `e-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      name: selected.name,
+      mg: Number(selected.mg),
+      at: new Date().toISOString(),
+    };
+
+    state.entries.push(entry);
+    storage.write(STORAGE.entries, state.entries);
+
+    closeSheet();
+    render();
+    showToast(`${entry.name} zapsáno · ${entry.mg} mg`);
+  }
+
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add("is-visible");
+    window.clearTimeout(showToast.timer);
+    showToast.timer = window.setTimeout(() => {
+      els.toast.classList.remove("is-visible");
+    }, 2400);
+  }
+
+  /* ---------- Události ---------- */
+
+  function handleClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const screenTarget = target.closest("[data-screen-target]");
+    if (screenTarget) {
+      setScreen(screenTarget.dataset.screenTarget);
+      return;
+    }
+
+    const open = target.closest("[data-open-sheet]");
+    if (open) {
+      openSheet(open);
+      return;
+    }
+
+    if (target.closest("[data-close-sheet]")) {
+      closeSheet();
+      return;
+    }
+
+    const coffee = target.closest(".coffee");
+    if (coffee) {
+      selectCoffee(coffee);
+      return;
+    }
+
+    const limitButton = target.closest("[data-limit]");
+    if (limitButton) {
+      const delta = Number(limitButton.dataset.limit);
+      state.limit = clampLimit(state.limit + delta);
+      storage.write(STORAGE.limit, state.limit);
+      render();
+      return;
+    }
+
+    const deleteButton = target.closest("[data-delete-id]");
+    if (deleteButton) {
+      const id = deleteButton.dataset.deleteId;
+      const removed = state.entries.find((entry) => entry.id === id);
+      state.entries = state.entries.filter((entry) => entry.id !== id);
+      storage.write(STORAGE.entries, state.entries);
+      render();
+      if (removed) showToast(`${removed.name} odebráno`);
+      return;
+    }
+
+    if (target.closest("#saveCoffee")) {
+      saveCoffee();
+    }
+  }
+
+  function handleKeydown(event) {
+    if (event.key === "Escape" && !els.overlay.hidden) {
+      closeSheet();
+      return;
+    }
+
+    if (event.key !== "Tab" || els.overlay.hidden) return;
+
+    const focusables = $$(
+      'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      els.sheet
+    ).filter((el) => el.offsetParent !== null);
+
+    if (!focusables.length) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  /* ---------- Start ---------- */
+
+  document.addEventListener("click", handleClick);
+  document.addEventListener("keydown", handleKeydown);
+
+  els.reminders.addEventListener("change", () => {
+    state.prefs.reminders = els.reminders.checked;
+    storage.write(STORAGE.prefs, state.prefs);
+  });
+
+  els.heroDate.textContent = formatHeroDate();
+  selectCoffee(els.coffees[0]);
+  render();
+
+  // Malý úklid po animaci stránky
+  window.setTimeout(() => {
+    document.documentElement.classList.add("is-ready");
+  }, 60);
+})();
