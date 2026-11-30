@@ -13,6 +13,141 @@
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <!-- Loading screen — kritické styly inline, aby se ukázal hned při prvním vykreslení. -->
+    <style>
+      .boot {
+        position: absolute;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1e2d1;
+        border-radius: inherit;
+        opacity: 1;
+        transition: opacity 0.45s ease;
+        will-change: opacity;
+      }
+
+      .boot.is-done {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .boot[hidden] {
+        display: none;
+      }
+
+      .boot__stage {
+        position: relative;
+        width: min(84%, 680px);
+        aspect-ratio: 1278 / 275;
+      }
+
+      .boot__stage img {
+        position: absolute;
+        display: block;
+      }
+
+      .boot__group {
+        position: absolute;
+        inset: 0;
+        animation: boot-icon-in 0.4s ease-out both;
+      }
+
+      .boot__stage.is-run .boot__group {
+        animation:
+          boot-icon-in 0.4s ease-out both,
+          boot-icon-out 0.35s ease-in 2.5s forwards;
+      }
+
+      .boot__icon {
+        left: 31.142%;
+        top: 0.364%;
+        width: 33.49%;
+        height: 98.545%;
+      }
+
+      .boot__coffee {
+        animation: boot-fill 1.9s cubic-bezier(0.45, 0.05, 0.4, 1) 0.5s both;
+      }
+
+      .boot__logo {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+      }
+
+      .boot__stage.is-run .boot__logo {
+        animation:
+          boot-logo-in 0.3s linear 2.5s forwards,
+          boot-wipe 1.1s cubic-bezier(0.6, 0, 0.2, 1) 2.5s forwards;
+      }
+
+      @keyframes boot-icon-in {
+        from {
+          opacity: 0;
+          transform: scale(0.92);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes boot-icon-out {
+        to {
+          opacity: 0;
+        }
+      }
+
+      @keyframes boot-fill {
+        from {
+          clip-path: inset(53.51% 0 0 0);
+        }
+        to {
+          clip-path: inset(5.27% 0 0 0);
+        }
+      }
+
+      @keyframes boot-logo-in {
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes boot-wipe {
+        from {
+          clip-path: inset(0 42.15% 0 41.91%);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot__group,
+        .boot__coffee {
+          animation: none !important;
+          display: none;
+        }
+
+        .boot__logo {
+          opacity: 1;
+          clip-path: none;
+          animation: none !important;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        .boot {
+          display: none !important;
+        }
+      </style>
+    </noscript>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
@@ -85,6 +220,85 @@
 
     <div class="stage">
       <div class="app-shell" id="app">
+        <!-- Loading screen: přehraje se při každém otevření aplikace. -->
+        <div class="boot" id="boot" aria-hidden="true">
+          <div class="boot__stage" id="bootStage">
+            <div class="boot__group">
+              <img class="boot__icon" src="assets/loading-icon.png" alt="" width="428" height="271" />
+              <img class="boot__icon boot__coffee" src="assets/loading-coffee.png" alt="" width="428" height="271" />
+            </div>
+            <img class="boot__logo" src="assets/loading-logo.png" alt="Káves" width="1278" height="275" />
+          </div>
+        </div>
+
+        <script>
+          (() => {
+            const boot = document.getElementById("boot");
+            const stage = document.getElementById("bootStage");
+            if (!boot || !stage) return;
+
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+            const PLAY_MS = 3650; // logo wipe končí v 3,6 s
+            const FADE_MS = 500;
+            let hideTimer = 0;
+            let fadeTimer = 0;
+
+            const finish = (delay = 0) => {
+              if (boot.hidden || boot.classList.contains("is-done")) return;
+              window.clearTimeout(hideTimer);
+              hideTimer = window.setTimeout(() => {
+                boot.classList.add("is-done");
+                window.clearTimeout(fadeTimer);
+                fadeTimer = window.setTimeout(() => {
+                  boot.hidden = true;
+                }, FADE_MS);
+              }, delay);
+            };
+
+            const play = () => {
+              stage.classList.remove("is-run");
+              void stage.offsetWidth; // restart animace
+              stage.classList.add("is-run");
+              finish(PLAY_MS);
+            };
+
+            const start = () => {
+              if (reduced.matches) {
+                finish(1100);
+                return;
+              }
+              play();
+            };
+
+            // Animace začne, až jsou obrázky připravené (max. 1 s čekání).
+            const images = Array.from(stage.querySelectorAll("img"));
+            const ready = Promise.all(
+              images.map(
+                (img) =>
+                  new Promise((resolve) => {
+                    if (img.complete) return resolve();
+                    img.addEventListener("load", resolve, { once: true });
+                    img.addEventListener("error", resolve, { once: true });
+                  })
+              )
+            );
+            Promise.race([ready, new Promise((resolve) => window.setTimeout(resolve, 1000))]).then(start);
+
+            // Návrat z bfcache = nové otevření aplikace, přehrajeme znovu.
+            window.addEventListener("pageshow", (event) => {
+              if (!event.persisted) return;
+              window.clearTimeout(hideTimer);
+              window.clearTimeout(fadeTimer);
+              boot.hidden = false;
+              boot.classList.remove("is-done");
+              start();
+            });
+
+            // Klepnutí/pokus o přeskočení.
+            boot.addEventListener("click", () => finish(0));
+          })();
+        </script>
+
         <main class="app-main">
           <!-- ============ DNES ============ -->
           <section

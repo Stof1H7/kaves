@@ -17,7 +17,7 @@ python3 -m http.server 4173
 index.html            obrazovky Dnes / Historie / Nastavení, bottom sheet, navigace
 css/styles.css        design systém, glass povrchy, animace, responsivita
 js/app.js             stav, localStorage, přepínání obrazovek, zápis kávy
-assets/               logo, ikona, PWA ikony
+assets/               logo, ikona, PWA ikony, podklady pro loading screen
 manifest.webmanifest  ikona a chování po přidání na plochu
 Media/                původní podklady (paleta, logo)
 ```
@@ -39,6 +39,14 @@ Logo je dvoubarevné (sand + wine), proto je umístěné na tmavé hero kartě, 
 - horních **60 %**: hero karta s logem, avatar/mozek (zatím ikona kávového zrna), progresivní ring a dnešní mg
 - spodních **40 %**: velké tlačítko „Přidat kávu“ + kruhové tlačítko „Historie“
 - spodní plovoucí tab bar: Dnes / Historie / Nastavení
+
+## Loading screen
+
+Při každém otevření aplikace se přehraje intro animace z `Media/Káves – loading screen.html`:
+ikona se naplní kávou a poté se rozbalí logo Káves. Overlay je součástí `app-shell`
+(`#boot` v `index.html`), takže na desktopu respektuje zaoblení telefonu a na mobilu
+vyplní celou obrazovku. Animace se znovu přehraje i při návratu z bfcache; klepnutím
+lze splash přeskočit. Při `prefers-reduced-motion` se zobrazí jen statické logo.
 
 ## Co je zatím mock
 
