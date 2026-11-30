@@ -40,66 +40,41 @@
 
       .boot__stage {
         position: relative;
-        width: min(84%, 680px);
-        aspect-ratio: 1278 / 275;
+        width: min(50%, 210px);
+        aspect-ratio: 428 / 271;
+        animation: boot-icon-in 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+      }
+
+      .boot__stage.is-run {
+        animation:
+          boot-icon-in 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both,
+          boot-settle 0.5s ease-in-out 2.05s;
       }
 
       .boot__stage img {
         position: absolute;
-        display: block;
-      }
-
-      .boot__group {
-        position: absolute;
         inset: 0;
-        animation: boot-icon-in 0.4s ease-out both;
-      }
-
-      .boot__stage.is-run .boot__group {
-        animation:
-          boot-icon-in 0.4s ease-out both,
-          boot-icon-out 0.35s ease-in 2.5s forwards;
-      }
-
-      .boot__icon {
-        left: 31.142%;
-        top: 0.364%;
-        width: 33.49%;
-        height: 98.545%;
+        display: block;
+        width: 100%;
+        height: 100%;
       }
 
       .boot__coffee {
-        animation: boot-fill 1.9s cubic-bezier(0.45, 0.05, 0.4, 1) 0.5s both;
+        clip-path: inset(53.51% 0 0 0);
       }
 
-      .boot__logo {
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        opacity: 0;
-      }
-
-      .boot__stage.is-run .boot__logo {
-        animation:
-          boot-logo-in 0.3s linear 2.5s forwards,
-          boot-wipe 1.1s cubic-bezier(0.6, 0, 0.2, 1) 2.5s forwards;
+      .boot__stage.is-run .boot__coffee {
+        animation: boot-fill 1.7s cubic-bezier(0.45, 0.05, 0.4, 1) 0.35s both;
       }
 
       @keyframes boot-icon-in {
         from {
           opacity: 0;
-          transform: scale(0.92);
+          transform: scale(0.94);
         }
         to {
           opacity: 1;
           transform: none;
-        }
-      }
-
-      @keyframes boot-icon-out {
-        to {
-          opacity: 0;
         }
       }
 
@@ -112,32 +87,26 @@
         }
       }
 
-      @keyframes boot-logo-in {
-        to {
-          opacity: 1;
+      @keyframes boot-settle {
+        0% {
+          transform: scale(1);
         }
-      }
-
-      @keyframes boot-wipe {
-        from {
-          clip-path: inset(0 42.15% 0 41.91%);
+        45% {
+          transform: scale(1.035);
         }
-        to {
-          clip-path: inset(0 0 0 0);
+        100% {
+          transform: scale(1);
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .boot__group,
+        .boot__stage,
         .boot__coffee {
           animation: none !important;
-          display: none;
         }
 
-        .boot__logo {
-          opacity: 1;
+        .boot__coffee {
           clip-path: none;
-          animation: none !important;
         }
       }
     </style>
@@ -223,11 +192,8 @@
         <!-- Loading screen: přehraje se při každém otevření aplikace. -->
         <div class="boot" id="boot" aria-hidden="true">
           <div class="boot__stage" id="bootStage">
-            <div class="boot__group">
-              <img class="boot__icon" src="assets/loading-icon.png" alt="" width="428" height="271" />
-              <img class="boot__icon boot__coffee" src="assets/loading-coffee.png" alt="" width="428" height="271" />
-            </div>
-            <img class="boot__logo" src="assets/loading-logo.png" alt="Káves" width="1278" height="275" />
+            <img class="boot__icon" src="assets/loading-icon.png" alt="" width="428" height="271" />
+            <img class="boot__icon boot__coffee" src="assets/loading-coffee.png" alt="" width="428" height="271" />
           </div>
         </div>
 
@@ -238,7 +204,7 @@
             if (!boot || !stage) return;
 
             const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-            const PLAY_MS = 3650; // logo wipe končí v 3,6 s
+            const PLAY_MS = 2550; // naplnění kávou + usazení ikony
             const FADE_MS = 500;
             let hideTimer = 0;
             let fadeTimer = 0;

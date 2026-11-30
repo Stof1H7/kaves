@@ -43,10 +43,11 @@ Logo je dvoubarevné (sand + wine), proto je umístěné na tmavé hero kartě, 
 ## Loading screen
 
 Při každém otevření aplikace se přehraje intro animace z `Media/Káves – loading screen.html`:
-ikona se naplní kávou a poté se rozbalí logo Káves. Overlay je součástí `app-shell`
-(`#boot` v `index.html`), takže na desktopu respektuje zaoblení telefonu a na mobilu
-vyplní celou obrazovku. Animace se znovu přehraje i při návratu z bfcache; klepnutím
-lze splash přeskočit. Při `prefers-reduced-motion` se zobrazí jen statické logo.
+ikona se naplní kávou, lehce se usadí a zůstane jako finální ikona aplikace (bez wordmarku).
+Overlay je součástí `app-shell` (`#boot` v `index.html`), takže na desktopu respektuje
+zaoblení telefonu a na mobilu vyplní celou obrazovku. Animace se znovu přehraje i při
+návratu z bfcache; klepnutím lze splash přeskočit. Při `prefers-reduced-motion` se
+zobrazí jen statická ikona.
 
 ## Co je zatím mock
 
