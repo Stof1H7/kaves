@@ -385,9 +385,9 @@ p {
 .gauge {
   --fill-offset: 168px;
   position: relative;
-  height: clamp(62px, 9.5svh, 82px);
+  height: clamp(92px, 18svh, 124px);
   width: auto;
-  max-width: 92%;
+  max-width: 96%;
   aspect-ratio: 5 / 2;
   display: grid;
   place-items: center;
@@ -437,7 +437,7 @@ p {
   transform-box: fill-box;
   transform-origin: 0% 50%;
   transform: translateX(var(--fill-offset));
-  transition: transform 1.15s var(--ease-out);
+  transition: transform 0.45s var(--ease-out);
   will-change: transform;
 }
 
@@ -540,22 +540,6 @@ p {
 .gauge[data-over="true"] .tube__steam {
   opacity: 0.55;
   animation: tube-steam 2.4s ease-in-out infinite;
-}
-
-.gauge__percent {
-  position: absolute;
-  bottom: 2%;
-  left: 50%;
-  z-index: 2;
-  transform: translateX(-50%);
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: rgba(51, 9, 26, 0.1);
-  color: var(--ink);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
 }
 
 .gauge.is-sipping .tube__liquid {
@@ -2076,10 +2060,6 @@ p {
   stop-color: rgba(255, 235, 222, 0.04);
 }
 
-:root[data-theme="dark"] .gauge__percent {
-  background: rgba(241, 226, 209, 0.1);
-  color: var(--cream);
-}
 
 :root[data-theme="dark"] .hero__stats {
   padding: 8px 12px 9px;
@@ -2588,9 +2568,9 @@ p {
   }
 
   .gauge {
-    height: clamp(56px, 8.5svh, 72px);
+    height: clamp(80px, 15svh, 104px);
     width: auto;
-    max-width: 92%;
+    max-width: 96%;
   }
 
   .actions {
