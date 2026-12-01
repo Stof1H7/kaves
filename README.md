@@ -61,19 +61,19 @@ mocha gradient, výraznější růžovou zář a zvýrazněný panel s denním p
 
 ## Avatar Kávek
 
-Kávek je roztomilé kávové zrno se středovou čárou, velkýma očima a drobnýma ručkami
-a nožkama. Nahrazuje původní ikonu v hero kartě a zabírá větší část horního sektoru;
-kolem zůstává jen plnící se kruh denního kofeinu. Výraz se mění podle poměru dnešního
-kofeinu k limitu:
+Kávek je kávové zrno inspirované referenčním obrázkem: růžové tělo, tmavý obrys,
+vlnitá středová čára a velké lesklé oči. Nahrazuje původní ikonu v hero kartě a zabírá
+větší část horního sektoru; kolem zůstává jen plnící se kruh denního kofeinu. Výraz
+a animace se mění podle poměru dnešního kofeinu k limitu:
 
-- do **25 %** ospalý — zavřené oči, malé zívnutí a pomalé kývání
-- do **50 %** probouzející se — pootevřené oči
-- do **100 %** čilý a neutrální — otevřené oči, klidný výraz
-- do **120 %** spokojený — široký úsměv a tváře
-- nad **120 %** přejetý — velké oči, cukající oko, jiskry a rychlejší pohyb
+- do **25 %** ospalý — zavřené oči, jemné přimhouření a pomalé kývání
+- do **50 %** probouzející se — oči se pomalu otevírají a zavírají
+- do **100 %** čilý a neutrální — velké otevřené oči, občasné mrknutí
+- do **120 %** spokojený — oči v úsměvných obloučcích a zvýrazněné tváře
+- nad **120 %** přejetý — ještě větší oči, cukající panenka a rychlejší pohyb
 
-Kávek se jemně houpe, mrká a po každém zápisu kávy krátce poskočí. Při
-`prefers-reduced-motion` zůstává statický.
+Kávek se jemně houpe, mrká a po každém zápisu kávy krátce poskočí. Každý stav má
+vlastní tempo a pohyb očí. Při `prefers-reduced-motion` zůstává statický.
 
 ## Loading screen
 
