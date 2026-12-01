@@ -163,9 +163,6 @@
     homeLimit: $("#homeLimit"),
     homeRemaining: $("#homeRemaining"),
     homeCups: $("#homeCups"),
-    homeWeekMg: $("#homeWeekMg"),
-    homeWeekCups: $("#homeWeekCups"),
-    homeSpark: $("#homeSpark"),
     dial: $("#caffeineDial"),
     ring: $("#ringProgress"),
     marker: $("#ringMarker"),
@@ -266,18 +263,6 @@
     };
   }
 
-  function renderMiniSpark(days) {
-    const max = Math.max(state.limit, ...days.map((day) => day.mg), 1);
-    const bars = days.map((day) => {
-      const bar = document.createElement("i");
-      bar.className = day.mg > 0 ? "" : "is-empty";
-      if (isToday(day.date)) bar.classList.add("is-today");
-      bar.style.height = `${day.mg > 0 ? Math.max(12, (day.mg / max) * 100) : 6}%`;
-      return bar;
-    });
-    els.homeSpark.replaceChildren(...bars);
-  }
-
   /* ---------- Hlavní render ---------- */
 
   function render() {
@@ -289,16 +274,12 @@
 
   function renderHome() {
     const { entries, mg, cups } = todayTotals();
-    const week = weekData();
     const remaining = state.limit - mg;
     const pct = Math.min(100, (mg / state.limit) * 100);
 
     els.homeMg.textContent = String(mg);
     els.homeLimit.textContent = String(state.limit);
     els.homeCups.textContent = `${cups} ${pluralCups(cups)}`;
-    els.homeWeekMg.textContent = String(week.mg);
-    els.homeWeekCups.textContent = `${week.cups} ${pluralCups(week.cups)}`;
-    renderMiniSpark(week.days);
 
     if (remaining > 0) {
       els.homeRemaining.textContent = `Zbývá ${remaining} mg do denního limitu`;

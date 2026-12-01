@@ -247,7 +247,7 @@ p {
 
 .screen--home {
   display: grid;
-  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: minmax(0, 3fr) minmax(0, 1fr);
   row-gap: 10px;
   overflow: hidden;
   padding-bottom: calc(84px + env(safe-area-inset-bottom));
@@ -258,7 +258,7 @@ p {
 }
 
 /* ============================================================
-   HERO — 60 %
+   HERO — 75 %
    ============================================================ */
 
 .hero {
@@ -618,7 +618,7 @@ p {
 }
 
 /* ============================================================
-   AKCE — 40 %
+   AKCE — 25 %
    ============================================================ */
 
 .actions {
@@ -668,34 +668,27 @@ p {
 }
 
 .actions__body {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  align-items: stretch;
   gap: 9px;
   flex: 1;
   min-height: 0;
   padding-top: 9px;
 }
 
-.actions__secondary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex: none;
-  min-height: 0;
-}
-
 /* ---------- Přidat kávu ---------- */
 
 .btn-add {
   position: relative;
-  flex: 1 1 auto;
   width: 100%;
-  min-height: 58px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 12px 16px;
   border: 0;
   border-radius: 25px;
   text-align: left;
@@ -769,6 +762,7 @@ p {
 .btn-add__text {
   position: relative;
   z-index: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -808,95 +802,19 @@ p {
 
 /* ---------- Historie ---------- */
 
-.week-glance {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-  padding: 2px 4px 2px 5px;
-}
-
-.week-glance__text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.week-spark {
-  flex: none;
-  width: clamp(52px, 15vw, 78px);
-  height: 36px;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  opacity: 0.8;
-}
-
-.week-spark i {
-  flex: 1;
-  min-height: 3px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(129, 11, 56, 0.55), rgba(84, 26, 26, 0.35));
-  transition: height 0.5s var(--ease-out);
-}
-
-.week-spark i.is-empty {
-  background: rgba(84, 26, 26, 0.1);
-}
-
-.week-spark i.is-today {
-  background: linear-gradient(180deg, #a3154a, #810b38);
-  box-shadow: 0 0 8px rgba(129, 11, 56, 0.28);
-}
-
-.week-glance__label {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-
-.week-glance__value {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  font-size: clamp(20px, 6.2svh, 25px);
-  font-weight: 650;
-  letter-spacing: -0.045em;
-  line-height: 1.05;
-  color: var(--wine);
-  font-variant-numeric: tabular-nums;
-}
-
-.week-glance__value span {
-  font-size: 10px;
-  font-weight: 550;
-  letter-spacing: 0;
-  color: rgba(129, 11, 56, 0.55);
-}
-
-.week-glance__sub {
-  font-size: 9.5px;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-}
-
 .btn-history {
-  flex: none;
-  align-self: center;
-  width: clamp(74px, 12.5svh, 96px);
-  aspect-ratio: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 5px;
+  padding: 8px 5px;
   border: 1px solid rgba(255, 255, 255, 0.82);
-  border-radius: 50%;
+  border-radius: 25px;
   color: var(--wine);
   cursor: pointer;
   background: radial-gradient(circle at 30% 22%, #fffdf8 0%, #f1e2d1 52%, #dcc3aa 100%);
@@ -2187,23 +2105,6 @@ p {
   border-color: rgba(224, 112, 155, 0.18);
 }
 
-:root[data-theme="dark"] .week-spark i {
-  background: linear-gradient(180deg, rgba(224, 112, 155, 0.75), rgba(129, 11, 56, 0.55));
-}
-
-:root[data-theme="dark"] .week-spark i.is-empty {
-  background: rgba(241, 226, 209, 0.12);
-}
-
-:root[data-theme="dark"] .week-spark i.is-today {
-  background: linear-gradient(180deg, #f2a0be, #c94a7c);
-  box-shadow: 0 0 8px rgba(224, 112, 155, 0.4);
-}
-
-:root[data-theme="dark"] .week-glance__value span {
-  color: rgba(224, 112, 155, 0.78);
-}
-
 :root[data-theme="dark"] .btn-history {
   border-color: rgba(241, 226, 209, 0.14);
   color: var(--cream);
@@ -2691,7 +2592,7 @@ p {
   }
 
   .btn-history {
-    width: 68px;
+    padding: 5px 4px;
   }
 
   .btn-history__icon {
@@ -2706,14 +2607,6 @@ p {
 
   .btn-history__label {
     font-size: 9px;
-  }
-
-  .week-glance__value {
-    font-size: 19px;
-  }
-
-  .week-glance__label {
-    font-size: 8px;
   }
 }
 
