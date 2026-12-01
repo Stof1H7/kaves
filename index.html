@@ -20,7 +20,7 @@
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "dark" ? "#160a0d" : "#f1e2d1");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#140b0d" : "#f1e2d1");
       })();
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -47,12 +47,11 @@
       }
 
       html[data-theme="dark"] .boot {
-        background: #160a0d;
+        background: #140b0d;
       }
 
       html[data-theme="dark"] .boot__stage {
-        filter: brightness(1.55) saturate(1.15)
-          drop-shadow(0 0 22px rgba(224, 112, 155, 0.22));
+        filter: drop-shadow(0 0 24px rgba(199, 35, 90, 0.28));
       }
 
       .boot.is-done {
@@ -225,10 +224,37 @@
         <!-- Loading screen: přehraje se při každém otevření aplikace. -->
         <div class="boot" id="boot" aria-hidden="true">
           <div class="boot__stage" id="bootStage">
-            <img class="boot__icon" src="assets/loading-icon.png" alt="" width="428" height="271" />
-            <img class="boot__icon boot__coffee" src="assets/loading-coffee.png" alt="" width="428" height="271" />
+            <img
+              class="boot__icon"
+              src="assets/loading-icon.png"
+              data-logo-light="assets/loading-icon.png"
+              data-logo-dark="assets/loading-icon-dark.png"
+              alt=""
+              width="428"
+              height="271"
+            />
+            <img
+              class="boot__icon boot__coffee"
+              src="assets/loading-coffee.png"
+              data-logo-light="assets/loading-coffee.png"
+              data-logo-dark="assets/loading-coffee-dark.png"
+              alt=""
+              width="428"
+              height="271"
+            />
           </div>
         </div>
+
+        <script>
+          // Loading ikona musí mít tmavou variantu ještě před prvním vykreslením.
+          (() => {
+            const dark = document.documentElement.dataset.theme === "dark";
+            document.querySelectorAll("#boot [data-logo-dark]").forEach((img) => {
+              const src = dark ? img.dataset.logoDark : img.dataset.logoLight;
+              if (src) img.src = src;
+            });
+          })();
+        </script>
 
         <script>
           (() => {
@@ -312,7 +338,15 @@
               <div class="hero__grain" aria-hidden="true"></div>
 
               <header class="hero__top">
-                <img class="logo" src="assets/kaves-logo.png" alt="Káves" width="139" height="30" />
+                <img
+                  class="logo"
+                  src="assets/kaves-logo.png"
+                  data-logo-light="assets/kaves-logo.png"
+                  data-logo-dark="assets/kaves-logo-dark.png"
+                  alt="Káves"
+                  width="139"
+                  height="30"
+                />
                 <span class="date-pill">
                   <span class="date-pill__dot" aria-hidden="true"></span>
                   <span id="heroDate">Po 30. 11.</span>
@@ -352,7 +386,15 @@
 
                   <div class="avatar__orb">
                     <span class="avatar__shine" aria-hidden="true"></span>
-                    <img class="avatar__img" src="assets/kaves-icon.png" alt="" width="96" height="61" />
+                    <img
+                      class="avatar__img"
+                      src="assets/kaves-icon.png"
+                      data-logo-light="assets/kaves-icon.png"
+                      data-logo-dark="assets/kaves-icon-dark.png"
+                      alt=""
+                      width="96"
+                      height="61"
+                    />
                     <span class="avatar__status" aria-hidden="true">
                       <svg class="icon icon--12"><use href="#i-bean" /></svg>
                     </span>
@@ -526,7 +568,14 @@
 
             <section class="profile-card">
               <span class="profile-card__avatar">
-                <img src="assets/kaves-icon.png" alt="" width="52" height="33" />
+                <img
+                  src="assets/kaves-icon.png"
+                  data-logo-light="assets/kaves-icon.png"
+                  data-logo-dark="assets/kaves-icon-dark.png"
+                  alt=""
+                  width="52"
+                  height="33"
+                />
               </span>
               <div class="profile-card__text">
                 <h2>Místní profil</h2>
@@ -669,6 +718,15 @@
       </div>
     </div>
 
+    <script>
+      // Ostatní loga přepni ještě před deferovaným app.js, aby neblikla světlá varianta.
+      (() => {
+        if (document.documentElement.dataset.theme !== "dark") return;
+        document.querySelectorAll("img[data-logo-dark]").forEach((img) => {
+          if (img.dataset.logoDark) img.src = img.dataset.logoDark;
+        });
+      })();
+    </script>
     <script src="js/app.js" defer></script>
   </body>
 </html>

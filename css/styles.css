@@ -2049,7 +2049,10 @@ p {
   --ink-soft: rgba(244, 231, 214, 0.68);
   --ink-faint: rgba(244, 231, 214, 0.56);
   --heading: #f7ecdc;
-  --boot-bg: #160a0d;
+  --boot-bg: #140b0d;
+  --logo-pink: #c7235a;
+  --logo-rust: #822c29;
+  --logo-surface: #140b0d;
 }
 
 :root[data-theme="dark"] body {
@@ -2075,7 +2078,7 @@ p {
 }
 
 :root[data-theme="dark"] .ambient__wordmark {
-  color: rgba(241, 226, 209, 0.045);
+  color: rgba(199, 35, 90, 0.07);
 }
 
 :root[data-theme="dark"] .app-shell {
@@ -2103,10 +2106,33 @@ p {
 }
 
 :root[data-theme="dark"] .hero__top {
+  gap: 8px;
+  background:
+    radial-gradient(110% 170% at 8% 0%, rgba(199, 35, 90, 0.2), transparent 54%),
+    linear-gradient(150deg, #140b0d 0%, #1f0f14 62%, #170c10 100%);
+  border-color: rgba(199, 35, 90, 0.24);
   box-shadow:
-    0 12px 26px -14px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -2px 6px rgba(84, 26, 26, 0.1);
+    0 12px 26px -16px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(199, 35, 90, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.46);
+}
+
+:root[data-theme="dark"] .logo {
+  filter: drop-shadow(0 2px 9px rgba(199, 35, 90, 0.24));
+}
+
+:root[data-theme="dark"] .date-pill {
+  color: rgba(244, 231, 214, 0.84);
+  background: rgba(199, 35, 90, 0.12);
+  border-color: rgba(199, 35, 90, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme="dark"] .date-pill__dot {
+  background: var(--logo-pink);
+  box-shadow:
+    0 0 0 3px rgba(199, 35, 90, 0.16),
+    0 0 10px rgba(199, 35, 90, 0.45);
 }
 
 :root[data-theme="dark"] .hero__glow {
@@ -2203,6 +2229,10 @@ p {
 
 :root[data-theme="dark"] .avatar__status {
   color: #810b38;
+}
+
+:root[data-theme="dark"] .avatar__img {
+  filter: drop-shadow(0 6px 12px rgba(199, 35, 90, 0.28));
 }
 
 /* ---------- Navigace ---------- */

@@ -31,10 +31,18 @@ Media/                původní podklady (paleta, logo)
 | `--wine` | `#810b38` | primární akce, akcenty |
 | `--cocoa` | `#541a1a` | tmavé gradienty |
 | `--espresso` | `#2a0d12` | **přidaný tón** pro hloubku hero karty a hlavní text |
+| `--logo-pink` | `#c7235a` | logo a akcent v tmavém režimu |
+| `--logo-rust` | `#822c29` | vnitřní zrno loga v tmavém režimu |
+| `--logo-surface` | `#140b0d` | podklad tmavé lišty s logem |
 
 Logo používá stejné barvy jako loading screen: **wine + cocoa na cream podkladu**.
-Na hlavní obrazovce má vlastní cream plaketu v horní části hero, takže zůstává
-čititelné v režimu Latte i Espresso. PWA ikony mají stejný plochý cream podklad.
+V režimu Latte má na hlavní obrazovce vlastní cream plaketu v horní části hero.
+V režimu Espresso se všechna zobrazená loga přepínají na tmavé varianty
+`kaves-logo-dark.png`, `kaves-icon-dark.png`, `loading-icon-dark.png` a
+`loading-coffee-dark.png` s paletou z tmavého loga: **#c7235a** (růžová) a
+**#822c29** (rezavá) na podkladu **#140b0d**. Horní lišta s logem je v Espressu
+tmavá, bez cream plakety, aby v tmavém rozhraní nezářila. PWA ikony zůstávají
+statické s plochým cream podkladem.
 
 ## Režim vzhledu
 

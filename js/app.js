@@ -120,8 +120,15 @@
 
   const THEME_COLORS = {
     light: "#f1e2d1",
-    dark: "#160a0d",
+    dark: "#140b0d",
   };
+
+  function syncLogoAssets(theme) {
+    $$("img[data-logo-dark]").forEach((img) => {
+      const src = theme === "dark" ? img.dataset.logoDark : img.dataset.logoLight;
+      if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+    });
+  }
 
   function applyTheme(theme, options = {}) {
     const next = theme === "dark" ? "dark" : "light";
@@ -131,6 +138,8 @@
 
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", THEME_COLORS[next]);
+
+    syncLogoAssets(next);
 
     $$("[data-set-theme]").forEach((button) => {
       const checked = button.dataset.setTheme === next;
