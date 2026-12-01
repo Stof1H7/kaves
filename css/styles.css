@@ -669,7 +669,7 @@ p {
 
 .actions__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   align-items: stretch;
   gap: 9px;
   flex: 1;

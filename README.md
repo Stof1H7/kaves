@@ -56,7 +56,7 @@ mocha gradient, výraznější růžovou zář a zvýrazněný panel s denním p
 ## Rozvržení hlavní obrazovky
 
 - horních **75 %**: hero karta s logem, avatar/mozek (zatím ikona kávového zrna), progresivní ring a dnešní mg
-- spodních **25 %**: nadpis „Rychlý zápis“, counter káv a dvě tlačítka vedle sebe — „Historie“ vlevo (25 %) a „Přidat kávu“ vpravo (75 %)
+- spodních **25 %**: nadpis „Rychlý zápis“, counter káv a dvě tlačítka vedle sebe — „Přidat kávu“ vlevo (75 %) a „Historie“ vpravo (25 %)
 - spodní plovoucí tab bar: Dnes / Historie / Nastavení
 
 ## Loading screen
