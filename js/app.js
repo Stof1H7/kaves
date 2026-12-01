@@ -283,7 +283,7 @@
     const ratio = mg / Math.max(state.limit, 1);
     const pct = Math.round(ratio * 100);
 
-    els.gauge.style.setProperty("--fill-offset", `${Math.max(0, 1 - ratio) * 100}%`);
+    els.gauge.style.setProperty("--fill-offset", `${Math.max(0, 1 - ratio) * 168}px`);
     els.gauge.dataset.over = String(mg > state.limit);
     els.percent.textContent = `${pct} %`;
     els.homeMg.textContent = String(mg);

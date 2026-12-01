@@ -363,61 +363,64 @@
                   aria-valuemax="400"
                   aria-valuenow="0"
                 >
-                  <svg class="tube" viewBox="0 0 120 200" aria-hidden="true">
+                  <svg class="tube" viewBox="0 0 200 80" aria-hidden="true">
                     <defs>
-                      <linearGradient id="tubeCoffee" x1="0" y1="0" x2="1" y2="1">
+                      <linearGradient id="tubeCoffee" x1="0" y1="0" x2="1" y2="0">
                         <stop class="tube__coffee-top" offset="0%" />
                         <stop class="tube__coffee-mid" offset="48%" />
                         <stop class="tube__coffee-bottom" offset="100%" />
                       </linearGradient>
-                      <linearGradient id="tubeGlass" x1="0" y1="0" x2="1" y2="0">
+                      <linearGradient id="tubeGlass" x1="0" y1="0" x2="0" y2="1">
                         <stop class="tube__glass-edge" offset="0%" />
                         <stop class="tube__glass-mid" offset="42%" />
                         <stop class="tube__glass-edge" offset="100%" />
                       </linearGradient>
                       <clipPath id="tubeClip">
-                        <path d="M38 20H82V139A22 22 0 0 1 38 139Z" />
+                        <rect x="16" y="22" width="168" height="36" rx="18" />
                       </clipPath>
                     </defs>
 
-                    <ellipse class="tube__shadow" cx="60" cy="180" rx="29" ry="5" />
+                    <ellipse class="tube__shadow" cx="100" cy="70" rx="88" ry="4" />
 
                     <g class="tube__steam">
-                      <path d="M52 8c-5-5 4-8 0-14" />
-                      <path d="M68 8c5-5-4-8 0-14" />
+                      <path d="M184 16c-4 -5 4 -9 0 -14" />
+                      <path d="M192 16c4 -5 -4 -9 0 -14" />
                     </g>
 
-                    <path class="tube__glass" d="M34 16H86V140A26 26 0 0 1 34 140Z" fill="url(#tubeGlass)" />
+                    <rect class="tube__glass" x="8" y="18" width="184" height="44" rx="22" fill="url(#tubeGlass)" />
 
                     <g clip-path="url(#tubeClip)">
                       <g class="tube__level">
                         <g class="tube__liquid">
-                          <rect x="36" y="20" width="48" height="146" fill="url(#tubeCoffee)" />
-                          <path class="tube__wave" d="M36 20q12-6 24 0t24 0v10H36z" />
-                          <ellipse class="tube__foam" cx="60" cy="22" rx="23" ry="3.2" />
-                          <circle class="tube__bubble tube__bubble--1" cx="48" cy="132" r="2.4" />
-                          <circle class="tube__bubble tube__bubble--2" cx="67" cy="148" r="1.8" />
-                          <circle class="tube__bubble tube__bubble--3" cx="57" cy="118" r="1.4" />
-                          <circle class="tube__bubble tube__bubble--4" cx="73" cy="128" r="2" />
+                          <rect x="16" y="22" width="168" height="36" fill="url(#tubeCoffee)" />
+                          <path class="tube__wave" d="M184 22q6 9 0 18t0 18" />
+                          <ellipse class="tube__foam" cx="184" cy="40" rx="2.6" ry="16" />
+                          <circle class="tube__bubble tube__bubble--1" cx="58" cy="40" r="2.4" />
+                          <circle class="tube__bubble tube__bubble--2" cx="100" cy="34" r="1.8" />
+                          <circle class="tube__bubble tube__bubble--3" cx="142" cy="46" r="1.4" />
+                          <circle class="tube__bubble tube__bubble--4" cx="82" cy="40" r="2" />
                         </g>
                       </g>
                     </g>
 
-                    <path class="tube__shine" d="M44 26v104a18 18 0 0 0 10 14" />
-                    <path class="tube__shine tube__shine--thin" d="M76 28v96" />
+                    <path class="tube__shine" d="M20 24h160" />
+                    <path class="tube__shine tube__shine--thin" d="M24 54h152" />
 
                     <g class="tube__ticks">
-                      <path d="M76 55h9" />
-                      <path d="M76 90h9" />
-                      <path d="M76 126h9" />
-                      <text class="tube__tick-label" id="tickFull" x="70" y="28">400</text>
-                      <text class="tube__tick-label" id="tickThreeQuarter" x="89" y="58">300</text>
-                      <text class="tube__tick-label" id="tickHalf" x="89" y="93">200</text>
-                      <text class="tube__tick-label" id="tickQuarter" x="89" y="129">100</text>
+                      <path d="M58 60v6" />
+                      <path d="M100 60v6" />
+                      <path d="M142 60v6" />
+                      <path d="M184 60v6" />
+                      <text class="tube__tick-label" id="tickFull" x="58" y="75">100</text>
+                      <text class="tube__tick-label" id="tickThreeQuarter" x="100" y="75">200</text>
+                      <text class="tube__tick-label" id="tickHalf" x="142" y="75">300</text>
+                      <text class="tube__tick-label" id="tickQuarter" x="184" y="75">400</text>
                     </g>
 
-                    <rect class="tube__rim" x="31" y="11" width="58" height="10" rx="5" />
-                    <path class="tube__rim-line" d="M37 16h46" />
+                    <circle class="tube__rim" cx="10" cy="40" r="10" />
+                    <circle class="tube__rim" cx="190" cy="40" r="10" />
+                    <path class="tube__rim-line" d="M10 30v20" />
+                    <path class="tube__rim-line" d="M190 30v20" />
                   </svg>
 
                   <span class="gauge__percent" id="tubePercent">0 %</span>

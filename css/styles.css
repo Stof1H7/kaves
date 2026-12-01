@@ -383,12 +383,12 @@ p {
 }
 
 .gauge {
-  --fill-offset: 100%;
+  --fill-offset: 168px;
   position: relative;
-  height: clamp(150px, 24svh, 220px);
+  height: clamp(62px, 9.5svh, 82px);
   width: auto;
-  max-width: 72%;
-  aspect-ratio: 3 / 5;
+  max-width: 92%;
+  aspect-ratio: 5 / 2;
   display: grid;
   place-items: center;
 }
@@ -430,26 +430,29 @@ p {
 
 .tube__glass {
   stroke: var(--tube-stroke);
-  stroke-width: 2.6;
+  stroke-width: 2.4;
 }
 
 .tube__level {
   transform-box: fill-box;
-  transform-origin: 50% 0;
-  transform: translateY(var(--fill-offset));
+  transform-origin: 0% 50%;
+  transform: translateX(var(--fill-offset));
   transition: transform 1.15s var(--ease-out);
   will-change: transform;
 }
 
 .tube__liquid {
   transform-box: fill-box;
-  transform-origin: 50% 0;
+  transform-origin: 50% 50%;
   animation: tube-sway 4.6s ease-in-out infinite;
 }
 
 .tube__wave {
-  fill: var(--foam);
-  opacity: 0.85;
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.9;
   animation: tube-wave 3.2s ease-in-out infinite alternate;
 }
 
@@ -480,13 +483,13 @@ p {
 .tube__shine {
   fill: none;
   stroke: rgba(255, 255, 255, 0.62);
-  stroke-width: 2.4;
+  stroke-width: 2;
   stroke-linecap: round;
   opacity: 0.78;
 }
 
 .tube__shine--thin {
-  stroke-width: 1.2;
+  stroke-width: 1;
   opacity: 0.34;
 }
 
@@ -503,12 +506,13 @@ p {
   font-weight: 700;
   letter-spacing: 0.02em;
   opacity: 0.82;
+  text-anchor: middle;
 }
 
 .tube__rim {
   fill: var(--rim);
   stroke: var(--tube-stroke);
-  stroke-width: 2.2;
+  stroke-width: 2;
 }
 
 .tube__rim-line {
@@ -544,11 +548,11 @@ p {
   left: 50%;
   z-index: 2;
   transform: translateX(-50%);
-  padding: 3px 10px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: rgba(51, 9, 26, 0.1);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -2388,33 +2392,33 @@ p {
 @keyframes tube-sway {
   0%,
   100% {
-    transform: rotate(-1.2deg);
+    transform: rotate(-0.8deg);
   }
   50% {
-    transform: rotate(1.2deg);
+    transform: rotate(0.8deg);
   }
 }
 
 @keyframes tube-wave {
   from {
-    transform: translateX(-2px) skewX(-5deg);
+    transform: translateY(-3px);
   }
   to {
-    transform: translateX(2px) skewX(5deg);
+    transform: translateY(3px);
   }
 }
 
 @keyframes tube-bubble {
   0% {
     opacity: 0;
-    transform: translateY(28px) scale(0.4);
+    transform: translateX(-90px) scale(0.4);
   }
   25% {
     opacity: 0.75;
   }
   100% {
     opacity: 0;
-    transform: translateY(-80px) scale(1.1);
+    transform: translateX(60px) scale(1.1);
   }
 }
 
@@ -2422,11 +2426,11 @@ p {
   0%,
   100% {
     opacity: 0.18;
-    transform: translateY(2px);
+    transform: translateX(-2px);
   }
   50% {
     opacity: 0.62;
-    transform: translateY(-4px);
+    transform: translateX(2px);
   }
 }
 
@@ -2436,10 +2440,10 @@ p {
     transform: rotate(0) scale(1);
   }
   24% {
-    transform: rotate(-3deg) scale(1.04);
+    transform: rotate(-2deg) scale(1.04);
   }
   52% {
-    transform: rotate(2deg) scale(0.98);
+    transform: rotate(1.5deg) scale(0.98);
   }
   76% {
     transform: rotate(-1deg) scale(1.02);
@@ -2584,9 +2588,9 @@ p {
   }
 
   .gauge {
-    height: clamp(132px, 20svh, 180px);
+    height: clamp(56px, 8.5svh, 72px);
     width: auto;
-    max-width: 72%;
+    max-width: 92%;
   }
 
   .actions {
