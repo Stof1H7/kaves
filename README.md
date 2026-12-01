@@ -55,9 +55,24 @@ mocha gradient, výraznější růžovou zář a zvýrazněný panel s denním p
 
 ## Rozvržení hlavní obrazovky
 
-- horních **75 %**: hero karta s logem, avatar/mozek (zatím ikona kávového zrna), progresivní ring a dnešní mg
+- horních **75 %**: hero karta s logem, avatar Kávek, progresivní ring a dnešní mg
 - spodních **25 %**: nadpis „Rychlý zápis“, counter káv a dvě tlačítka vedle sebe — „Přidat kávu“ vlevo (75 %) a „Historie“ vpravo (25 %)
 - spodní plovoucí tab bar: Dnes / Historie / Nastavení
+
+## Avatar Kávek
+
+Kávek je kreslené kávové zrno s mozkovými záhyby. Nahrazuje původní ikonu v hero kartě;
+kolem zůstává jen plnící se kruh denního kofeinu. Výraz se mění podle poměru dnešního
+kofeinu k limitu:
+
+- do **25 %** ospalý — zavřené oči, malé zívnutí a pomalé kývání
+- do **50 %** probouzející se — pootevřené oči
+- do **100 %** čilý a neutrální — otevřené oči, klidný výraz
+- do **120 %** spokojený — široký úsměv a tváře
+- nad **120 %** přejetý — velké oči, cukající oko, jiskry a rychlejší pohyb
+
+Kávek se jemně houpe, mrká a po každém zápisu kávy krátce poskočí. Při
+`prefers-reduced-motion` zůstává statický.
 
 ## Loading screen
 
@@ -70,11 +85,10 @@ zobrazí jen statická ikona.
 
 ## Co je zatím mock
 
-- avatar mozku bude nahrazen finálním vizuálem
 - účty, synchronizace a backend nejsou řešené — data jsou jen v `localStorage`
 - připomínky jsou zatím pouze vizuální preference
 - historie má připravený graf i seznam záznamů; naplní se zápisy
 
 ## Další krok
 
-Napojení avataru na data (nálada/hladina kofeinu), potom backend a synchronizace.
+Ladění avatarových výrazů a animací, potom backend a synchronizace.

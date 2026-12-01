@@ -28,6 +28,14 @@
 
   const WEEKDAYS = ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"];
 
+  const AVATAR_MOODS = [
+    { max: 0.25, mood: "sleepy", label: "ospalý" },
+    { max: 0.5, mood: "waking", label: "probuzený" },
+    { max: 1, mood: "calm", label: "čilý" },
+    { max: 1.2, mood: "happy", label: "spokojený" },
+    { max: Infinity, mood: "wired", label: "přejetý" },
+  ];
+
   /* ---------- Bezpečný storage ---------- */
 
   const storage = {
@@ -221,6 +229,14 @@
     return "káv";
   }
 
+  function avatarMood(mg, limit) {
+    const ratio = mg / Math.max(limit, 1);
+    return (
+      AVATAR_MOODS.find((step) => ratio < step.max) ||
+      AVATAR_MOODS[AVATAR_MOODS.length - 1]
+    );
+  }
+
   function entriesForDay(date) {
     const key = dayKey(date);
     return state.entries
@@ -276,7 +292,9 @@
     const { entries, mg, cups } = todayTotals();
     const remaining = state.limit - mg;
     const pct = Math.min(100, (mg / state.limit) * 100);
+    const mood = avatarMood(mg, state.limit);
 
+    els.dial.dataset.mood = mood.mood;
     els.homeMg.textContent = String(mg);
     els.homeLimit.textContent = String(state.limit);
     els.homeCups.textContent = `${cups} ${pluralCups(cups)}`;
@@ -293,7 +311,7 @@
     els.dial.setAttribute("aria-valuenow", String(mg));
     els.dial.setAttribute(
       "aria-valuetext",
-      `${mg} z ${state.limit} miligramů kofeinu, ${cups} ${pluralCups(cups)}`
+      `${mg} z ${state.limit} miligramů kofeinu, ${cups} ${pluralCups(cups)}, Kávek je ${mood.label}`
     );
 
     els.ring.style.strokeDashoffset = String(100 - pct);
@@ -509,7 +527,18 @@
 
     closeSheet();
     render();
+    pulseAvatar();
     showToast(`${entry.name} zapsáno · ${entry.mg} mg`);
+  }
+
+  function pulseAvatar() {
+    els.dial.classList.remove("is-sipping");
+    void els.dial.offsetWidth;
+    els.dial.classList.add("is-sipping");
+    window.clearTimeout(pulseAvatar.timer);
+    pulseAvatar.timer = window.setTimeout(() => {
+      els.dial.classList.remove("is-sipping");
+    }, 900);
   }
 
   function showToast(message) {
