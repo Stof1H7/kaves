@@ -4,8 +4,25 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f1e2d1" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Káves — deník kávy a denní limit kofeinu." />
+    <script>
+      // Režim se nastaví ještě před vykreslením, aby nebliklo světlé pozadí.
+      (() => {
+        const KEY = "kaves.theme.v1";
+        let theme = null;
+        try {
+          theme = localStorage.getItem(KEY);
+        } catch {
+          /* Soukromý režim — zůstane výchozí Latte. */
+        }
+        if (theme !== "dark" && theme !== "light") theme = "light";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#160a0d" : "#f1e2d1");
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Káves" />
@@ -22,11 +39,20 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #f1e2d1;
+        background: var(--boot-bg, #f1e2d1);
         border-radius: inherit;
         opacity: 1;
         transition: opacity 0.45s ease;
         will-change: opacity;
+      }
+
+      html[data-theme="dark"] .boot {
+        background: #160a0d;
+      }
+
+      html[data-theme="dark"] .boot__stage {
+        filter: brightness(1.55) saturate(1.15)
+          drop-shadow(0 0 22px rgba(224, 112, 155, 0.22));
       }
 
       .boot.is-done {
@@ -174,6 +200,13 @@
         <symbol id="i-bell" viewBox="0 0 24 24">
           <path d="M6.5 16.5v-4.3a5.5 5.5 0 0 1 11 0v4.3l1.3 1.8H5.2l1.3-1.8Z" />
           <path d="M10 19.4a2.2 2.2 0 0 0 4 0" />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24">
+          <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" />
         </symbol>
       </defs>
     </svg>
@@ -457,6 +490,40 @@
               <span class="glass-chip">Kostra</span>
             </header>
 
+            <section class="panel settings-group" aria-label="Vzhled">
+              <div class="setting setting--appearance">
+                <div class="setting__text">
+                  <span class="setting__title">
+                    <svg class="icon icon--16"><use href="#i-moon" /></svg>
+                    Vzhled
+                  </span>
+                  <span class="setting__sub">Světlý nebo tmavý režim</span>
+                </div>
+                <div class="theme-switch" role="radiogroup" aria-label="Režim vzhledu">
+                  <button
+                    class="theme-option"
+                    type="button"
+                    role="radio"
+                    aria-checked="true"
+                    data-set-theme="light"
+                  >
+                    <svg class="icon icon--14"><use href="#i-sun" /></svg>
+                    <span>Latte</span>
+                  </button>
+                  <button
+                    class="theme-option"
+                    type="button"
+                    role="radio"
+                    aria-checked="false"
+                    data-set-theme="dark"
+                  >
+                    <svg class="icon icon--14"><use href="#i-moon" /></svg>
+                    <span>Espresso</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
             <section class="profile-card">
               <span class="profile-card__avatar">
                 <img src="assets/kaves-icon.png" alt="" width="52" height="33" />
@@ -514,19 +581,6 @@
                   <span class="setting__sub">Káves · raná verze</span>
                 </div>
                 <span class="setting__state">v 0.1</span>
-              </div>
-              <div class="setting setting--static">
-                <div class="setting__text">
-                  <span class="setting__title">Barevná paleta</span>
-                  <span class="setting__sub">Cream · Sand · Wine · Cocoa</span>
-                </div>
-                <span class="swatches" aria-hidden="true">
-                  <i style="--c: #f1e2d1"></i>
-                  <i style="--c: #dcc3aa"></i>
-                  <i style="--c: #810b38"></i>
-                  <i style="--c: #541a1a"></i>
-                  <i style="--c: #2a0d12"></i>
-                </span>
               </div>
             </section>
 

@@ -11,6 +11,7 @@
     entries: "kaves.entries.v1",
     limit: "kaves.limit.v1",
     prefs: "kaves.prefs.v1",
+    theme: "kaves.theme.v1",
   };
 
   const DEFAULT_LIMIT = 400;
@@ -80,6 +81,24 @@
     };
   }
 
+  function loadTheme() {
+    try {
+      const stored = localStorage.getItem(STORAGE.theme);
+      if (stored === "dark" || stored === "light") return stored;
+    } catch {
+      /* Soukromý režim — použije se výchozí režim. */
+    }
+    return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  }
+
+  function saveTheme(theme) {
+    try {
+      localStorage.setItem(STORAGE.theme, theme);
+    } catch {
+      /* Soukromý režim — volba vydrží jen do obnovení stránky. */
+    }
+  }
+
   function clampLimit(value) {
     const stepped = Math.round(value / LIMIT_STEP) * LIMIT_STEP;
     return Math.min(MAX_LIMIT, Math.max(MIN_LIMIT, stepped));
@@ -91,10 +110,36 @@
     entries: loadEntries(),
     limit: loadLimit(),
     prefs: loadPrefs(),
+    theme: loadTheme(),
     selected: COFFEES[0],
     screen: "home",
     lastFocus: null,
   };
+
+  /* ---------- Vzhled ---------- */
+
+  const THEME_COLORS = {
+    light: "#f1e2d1",
+    dark: "#160a0d",
+  };
+
+  function applyTheme(theme, options = {}) {
+    const next = theme === "dark" ? "dark" : "light";
+    state.theme = next;
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_COLORS[next]);
+
+    $$("[data-set-theme]").forEach((button) => {
+      const checked = button.dataset.setTheme === next;
+      button.setAttribute("aria-checked", String(checked));
+      button.tabIndex = checked ? 0 : -1;
+    });
+
+    if (options.persist !== false) saveTheme(next);
+  }
 
   /* ---------- DOM ---------- */
 
@@ -492,6 +537,12 @@
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
 
+    const themeButton = target.closest("[data-set-theme]");
+    if (themeButton) {
+      applyTheme(themeButton.dataset.setTheme);
+      return;
+    }
+
     const screenTarget = target.closest("[data-screen-target]");
     if (screenTarget) {
       setScreen(screenTarget.dataset.screenTarget);
@@ -546,6 +597,14 @@
       return;
     }
 
+    const themeFocused = document.activeElement?.closest?.("[data-set-theme]");
+    if (themeFocused && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      event.preventDefault();
+      applyTheme(state.theme === "dark" ? "light" : "dark");
+      $(`[data-set-theme="${state.theme}"]`)?.focus();
+      return;
+    }
+
     if (event.key !== "Tab" || els.overlay.hidden) return;
 
     const focusables = $$(
@@ -572,11 +631,17 @@
   document.addEventListener("click", handleClick);
   document.addEventListener("keydown", handleKeydown);
 
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE.theme) return;
+    applyTheme(event.newValue === "dark" ? "dark" : "light", { persist: false });
+  });
+
   els.reminders.addEventListener("change", () => {
     state.prefs.reminders = els.reminders.checked;
     storage.write(STORAGE.prefs, state.prefs);
   });
 
+  applyTheme(state.theme, { persist: false });
   els.heroDate.textContent = formatHeroDate();
   selectCoffee(els.coffees[0]);
   render();

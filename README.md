@@ -34,6 +34,14 @@ Media/                původní podklady (paleta, logo)
 
 Logo je dvoubarevné (sand + wine), proto je umístěné na tmavé hero kartě, kde je dobře čitelné.
 
+## Režim vzhledu
+
+V Nastavení je nahoře přepínač **Latte** (světlý) / **Espresso** (tmavý).
+Volba se ukládá do `localStorage` pod klíčem `kaves.theme.v1`, aplikuje se ještě před
+vykreslením stránky (žádný blikající přechod) a mění i `theme-color` prohlížeče.
+Tmavý režim používá hluboké espresso plochy a světlejší vínový akcent, aby zůstal
+kontrast textu, grafů i tlačítek.
+
 ## Rozvržení hlavní obrazovky
 
 - horních **60 %**: hero karta s logem, avatar/mozek (zatím ikona kávového zrna), progresivní ring a dnešní mg
