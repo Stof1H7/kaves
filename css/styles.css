@@ -19,18 +19,20 @@
   --heading: var(--espresso);
   --boot-bg: #f1e2d1;
 
-  --kavek-body-top: #d23a70;
-  --kavek-body-mid: #941042;
-  --kavek-body-bottom: #6b1e2c;
-  --kavek-rim: rgba(248, 236, 220, 0.58);
-  --kavek-outline: rgba(55, 12, 28, 0.42);
-  --kavek-feature: #f8ecdc;
-  --kavek-pupil: #2a0d12;
-  --kavek-mouth: #3b1018;
-  --kavek-tongue: #e0709b;
-  --kavek-cheek: rgba(224, 112, 155, 0.5);
-  --kavek-jolt: #f1e2d1;
-  --kavek-shadow: rgba(42, 13, 18, 0.4);
+  --kavek-body-top: #c98448;
+  --kavek-body-mid: #8c4e23;
+  --kavek-body-bottom: #4a2612;
+  --kavek-rim: rgba(255, 244, 226, 0.72);
+  --kavek-outline: rgba(48, 23, 11, 0.5);
+  --kavek-crease: #30170b;
+  --kavek-crease-light: rgba(255, 241, 218, 0.2);
+  --kavek-feature: #fff4e4;
+  --kavek-pupil: #241009;
+  --kavek-mouth: #30170b;
+  --kavek-tongue: #e88a9c;
+  --kavek-cheek: rgba(232, 138, 156, 0.62);
+  --kavek-jolt: #ffe2ad;
+  --kavek-shadow: rgba(42, 13, 18, 0.46);
 
   --radius-xl: 32px;
   --radius-lg: 26px;
@@ -373,7 +375,7 @@ p {
   box-shadow: 0 0 0 3px rgba(129, 11, 56, 0.12);
 }
 
-/* ---------- Avatar / mozek ---------- */
+/* ---------- Avatar / Kávek ---------- */
 
 .avatar-zone {
   position: relative;
@@ -387,7 +389,7 @@ p {
 
 .avatar {
   position: relative;
-  width: clamp(146px, 26svh, 212px);
+  width: clamp(180px, 31svh, 260px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -471,7 +473,7 @@ p {
 .kavek {
   position: relative;
   z-index: 1;
-  width: 76%;
+  width: 92%;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -482,13 +484,13 @@ p {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 3%;
-  width: 44%;
-  height: 5%;
+  bottom: 1%;
+  width: 38%;
+  height: 4%;
   border-radius: 50%;
   background: var(--kavek-shadow);
   filter: blur(4px);
-  opacity: 0.55;
+  opacity: 0.5;
   transform: translateX(-50%);
 }
 
@@ -499,7 +501,7 @@ p {
   height: 100%;
   overflow: visible;
   transform-origin: 50% 62%;
-  filter: drop-shadow(0 10px 16px rgba(42, 13, 18, 0.22));
+  filter: drop-shadow(0 10px 16px rgba(48, 23, 11, 0.26));
   animation: kavek-idle var(--kavek-idle) ease-in-out infinite;
   will-change: transform;
 }
@@ -511,37 +513,60 @@ p {
 
 .kavek__bean {
   stroke: var(--kavek-rim);
-  stroke-width: 3;
+  stroke-width: 3.4;
 }
 
 .kavek__gloss {
-  opacity: 0.82;
+  opacity: 0.72;
 }
 
-.kavek__folds {
+.kavek__crease {
   fill: none;
-  stroke: var(--kavek-feature);
-  stroke-width: 3;
   stroke-linecap: round;
-  opacity: 0.44;
+  stroke-linejoin: round;
+}
+
+.kavek__crease-shadow {
+  stroke: var(--kavek-crease);
+  stroke-width: 5;
+  opacity: 0.72;
+}
+
+.kavek__crease-light {
+  stroke: var(--kavek-crease-light);
+  stroke-width: 1.4;
+}
+
+.kavek__arm,
+.kavek__leg {
+  fill: none;
+  stroke: var(--kavek-crease);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.78;
+}
+
+.kavek__foot {
+  fill: var(--kavek-crease);
+  opacity: 0.78;
 }
 
 .kavek__cheeks {
   fill: var(--kavek-cheek);
-  opacity: 0.16;
+  opacity: 0.28;
   transition: opacity 0.45s ease;
 }
 
 .avatar[data-mood="calm"] .kavek__cheeks {
-  opacity: 0.28;
+  opacity: 0.42;
 }
 
 .avatar[data-mood="happy"] .kavek__cheeks {
-  opacity: 0.6;
+  opacity: 0.78;
 }
 
 .avatar[data-mood="wired"] .kavek__cheeks {
-  opacity: 0.74;
+  opacity: 0.9;
 }
 
 .kavek__face {
@@ -559,14 +584,14 @@ p {
 .kavek__eye-line {
   fill: none;
   stroke: var(--kavek-feature);
-  stroke-width: 3.4;
+  stroke-width: 4.2;
   stroke-linecap: round;
 }
 
 .kavek__eye-white {
   fill: var(--kavek-feature);
   stroke: var(--kavek-outline);
-  stroke-width: 1.2;
+  stroke-width: 1.6;
 }
 
 .kavek__pupil {
@@ -2063,18 +2088,20 @@ p {
   --logo-rust: #822c29;
   --logo-surface: #140b0d;
 
-  --kavek-body-top: #f0a0be;
-  --kavek-body-mid: #c7235a;
-  --kavek-body-bottom: #822c29;
-  --kavek-rim: rgba(251, 240, 225, 0.6);
-  --kavek-outline: rgba(20, 11, 13, 0.55);
-  --kavek-feature: #fbf0e1;
-  --kavek-pupil: #240d12;
-  --kavek-mouth: #240d12;
+  --kavek-body-top: #e6a96c;
+  --kavek-body-mid: #a76232;
+  --kavek-body-bottom: #5d3019;
+  --kavek-rim: rgba(255, 244, 226, 0.78);
+  --kavek-outline: rgba(26, 12, 8, 0.6);
+  --kavek-crease: #3d1c10;
+  --kavek-crease-light: rgba(255, 236, 204, 0.22);
+  --kavek-feature: #fff4e4;
+  --kavek-pupil: #241009;
+  --kavek-mouth: #2a1109;
   --kavek-tongue: #f2a0be;
-  --kavek-cheek: rgba(241, 226, 209, 0.5);
-  --kavek-jolt: #f2a0be;
-  --kavek-shadow: rgba(0, 0, 0, 0.55);
+  --kavek-cheek: rgba(255, 191, 199, 0.66);
+  --kavek-jolt: #ffd0a0;
+  --kavek-shadow: rgba(0, 0, 0, 0.6);
 }
 
 :root[data-theme="dark"] body {
@@ -2233,7 +2260,7 @@ p {
 }
 
 :root[data-theme="dark"] .kavek__svg {
-  filter: drop-shadow(0 10px 20px rgba(199, 35, 90, 0.26));
+  filter: drop-shadow(0 10px 20px rgba(10, 5, 3, 0.55));
 }
 
 /* ---------- Navigace ---------- */
@@ -2687,7 +2714,7 @@ p {
   }
 
   .avatar {
-    width: clamp(128px, 23svh, 168px);
+    width: clamp(150px, 28svh, 190px);
   }
 
   .actions {

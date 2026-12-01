@@ -61,7 +61,8 @@ mocha gradient, výraznější růžovou zář a zvýrazněný panel s denním p
 
 ## Avatar Kávek
 
-Kávek je kreslené kávové zrno s mozkovými záhyby. Nahrazuje původní ikonu v hero kartě;
+Kávek je roztomilé kávové zrno se středovou čárou, velkýma očima a drobnýma ručkami
+a nožkama. Nahrazuje původní ikonu v hero kartě a zabírá větší část horního sektoru;
 kolem zůstává jen plnící se kruh denního kofeinu. Výraz se mění podle poměru dnešního
 kofeinu k limitu:
 
