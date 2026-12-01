@@ -55,26 +55,17 @@ mocha gradient, výraznější růžovou zář a zvýrazněný panel s denním p
 
 ## Rozvržení hlavní obrazovky
 
-- horních **75 %**: hero karta s logem, avatar Kávek, progresivní ring a dnešní mg
+- horních **75 %**: hero karta s logem, skleněná zkumavka s kávou a dnešní mg
 - spodních **25 %**: nadpis „Rychlý zápis“, counter káv a dvě tlačítka vedle sebe — „Přidat kávu“ vlevo (75 %) a „Historie“ vpravo (25 %)
 - spodní plovoucí tab bar: Dnes / Historie / Nastavení
 
-## Avatar Kávek
+## Zkumavka s kofeinem
 
-Kávek vychází přímo z obrázků v `Media/Avatar/` — jednotlivé stavy mají odstraněné
-pozadí a zachovaný původní vizuál. Obrázky jsou rozvrstvené na tělo a samostatné oči,
-díky čemuž lze přidat mrkání i jemný pohyb bez překreslení předlohy. Průhledné assety
-se generují skriptem `scripts/build_avatar_assets.py`. Kolem avatara zůstává plnící se
-kruh denního kofeinu. Výraz a animace se mění podle poměru dnešního kofeinu k limitu:
-
-- do **25 %** ospalý — `sleep.jpeg`, pomalé dýchání a jemné houpání
-- do **50 %** probouzející se — `happy.jpeg` s přimhouřenými očima, které se pomalu otevírají
-- do **100 %** čilý a neutrální — `happy.jpeg` s plnýma očima a občasným mrknutím
-- do **120 %** spokojený — `suepr_happy.jpeg`, živější dýchání a nadskočení
-- nad **120 %** přejetý — `crazy.jpeg`, rychlé dýchání, mrkání a mikro-záchvěvy
-
-Každý stav dýchá vlastním tempem; oči mrkají, probouzející se stav koukuje a po zápisu
-kávy Kávek krátce poskočí. Při `prefers-reduced-motion` zůstává statický.
+V horním sektoru je skleněná zkumavka, která se plní kávou podle poměru dnešního
+kofeinu k nastavenému limitu. Hladina se plynule posouvá, na povrchu se vlní pěna,
+uvnitř stoupají bubliny a na skle jsou odstupnice v mg. Po překročení limitu
+zkumavka zrudne a nad hrdlem se objeví pára. Po zápisu kávy hladina krátce
+cinkne. Při `prefers-reduced-motion` zůstává zkumavka statická.
 
 ## Loading screen
 
@@ -93,4 +84,4 @@ zobrazí jen statická ikona.
 
 ## Další krok
 
-Ladění avatarových výrazů a animací, potom backend a synchronizace.
+Ladění detailů zkumavky a grafů, potom backend a synchronizace.

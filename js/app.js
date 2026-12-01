@@ -28,14 +28,6 @@
 
   const WEEKDAYS = ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"];
 
-  const AVATAR_MOODS = [
-    { max: 0.25, mood: "sleepy", label: "ospalý" },
-    { max: 0.5, mood: "waking", label: "probuzený" },
-    { max: 1, mood: "calm", label: "čilý" },
-    { max: 1.2, mood: "happy", label: "spokojený" },
-    { max: Infinity, mood: "wired", label: "přejetý" },
-  ];
-
   /* ---------- Bezpečný storage ---------- */
 
   const storage = {
@@ -171,9 +163,14 @@
     homeLimit: $("#homeLimit"),
     homeRemaining: $("#homeRemaining"),
     homeCups: $("#homeCups"),
-    dial: $("#caffeineDial"),
-    ring: $("#ringProgress"),
-    marker: $("#ringMarker"),
+    gauge: $("#caffeineDial"),
+    percent: $("#tubePercent"),
+    ticks: [
+      $("#tickFull"),
+      $("#tickThreeQuarter"),
+      $("#tickHalf"),
+      $("#tickQuarter"),
+    ],
     weekMg: $("#weekMg"),
     weekCups: $("#weekCups"),
     weekAvg: $("#weekAvg"),
@@ -227,14 +224,6 @@
     if (count === 1) return "káva";
     if (count >= 2 && count <= 4) return "kávy";
     return "káv";
-  }
-
-  function avatarMood(mg, limit) {
-    const ratio = mg / Math.max(limit, 1);
-    return (
-      AVATAR_MOODS.find((step) => ratio < step.max) ||
-      AVATAR_MOODS[AVATAR_MOODS.length - 1]
-    );
   }
 
   function entriesForDay(date) {
@@ -291,10 +280,12 @@
   function renderHome() {
     const { entries, mg, cups } = todayTotals();
     const remaining = state.limit - mg;
-    const pct = Math.min(100, (mg / state.limit) * 100);
-    const mood = avatarMood(mg, state.limit);
+    const ratio = mg / Math.max(state.limit, 1);
+    const pct = Math.round(ratio * 100);
 
-    els.dial.dataset.mood = mood.mood;
+    els.gauge.style.setProperty("--fill-offset", `${Math.max(0, 1 - ratio) * 100}%`);
+    els.gauge.dataset.over = String(mg > state.limit);
+    els.percent.textContent = `${pct} %`;
     els.homeMg.textContent = String(mg);
     els.homeLimit.textContent = String(state.limit);
     els.homeCups.textContent = `${cups} ${pluralCups(cups)}`;
@@ -307,20 +298,17 @@
       els.homeRemaining.textContent = `O ${Math.abs(remaining)} mg nad denním limitem`;
     }
 
-    els.dial.setAttribute("aria-valuemax", String(state.limit));
-    els.dial.setAttribute("aria-valuenow", String(mg));
-    els.dial.setAttribute(
+    els.gauge.setAttribute("aria-valuemax", String(state.limit));
+    els.gauge.setAttribute("aria-valuenow", String(mg));
+    els.gauge.setAttribute(
       "aria-valuetext",
-      `${mg} z ${state.limit} miligramů kofeinu, ${cups} ${pluralCups(cups)}, Kávek je ${mood.label}`
+      `${mg} z ${state.limit} miligramů kofeinu, ${cups} ${pluralCups(cups)}, ${pct} % limitu`
     );
 
-    els.ring.style.strokeDashoffset = String(100 - pct);
-    els.marker.style.opacity = entries.length ? "0.95" : "0.7";
-
-    const angle = (pct / 100) * 360 - 90;
-    const rad = (angle * Math.PI) / 180;
-    els.marker.setAttribute("cx", String(50 + 46.5 * Math.cos(rad)));
-    els.marker.setAttribute("cy", String(50 + 46.5 * Math.sin(rad)));
+    const marks = [1, 0.75, 0.5, 0.25].map((part) => Math.round(state.limit * part));
+    els.ticks.forEach((tick, index) => {
+      if (tick) tick.textContent = String(marks[index]);
+    });
   }
 
   function renderHistory() {
@@ -527,17 +515,17 @@
 
     closeSheet();
     render();
-    pulseAvatar();
+    pulseGauge();
     showToast(`${entry.name} zapsáno · ${entry.mg} mg`);
   }
 
-  function pulseAvatar() {
-    els.dial.classList.remove("is-sipping");
-    void els.dial.offsetWidth;
-    els.dial.classList.add("is-sipping");
-    window.clearTimeout(pulseAvatar.timer);
-    pulseAvatar.timer = window.setTimeout(() => {
-      els.dial.classList.remove("is-sipping");
+  function pulseGauge() {
+    els.gauge.classList.remove("is-sipping");
+    void els.gauge.offsetWidth;
+    els.gauge.classList.add("is-sipping");
+    window.clearTimeout(pulseGauge.timer);
+    pulseGauge.timer = window.setTimeout(() => {
+      els.gauge.classList.remove("is-sipping");
     }, 900);
   }
 

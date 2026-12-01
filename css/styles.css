@@ -19,7 +19,15 @@
   --heading: var(--espresso);
   --boot-bg: #f1e2d1;
 
-  --avatar-shadow: rgba(51, 9, 26, 0.46);
+  --coffee-top: #d98d84;
+  --coffee-mid: #a84655;
+  --coffee-bottom: #5f1230;
+  --foam: #f6d9cf;
+  --tube-stroke: rgba(51, 9, 26, 0.82);
+  --tube-shadow: rgba(51, 9, 26, 0.4);
+  --tick: rgba(51, 9, 26, 0.6);
+  --tick-text: rgba(51, 9, 26, 0.72);
+  --rim: rgba(255, 255, 255, 0.48);
 
   --radius-xl: 32px;
   --radius-lg: 26px;
@@ -362,9 +370,9 @@ p {
   box-shadow: 0 0 0 3px rgba(129, 11, 56, 0.12);
 }
 
-/* ---------- Avatar / Kávek ---------- */
+/* ---------- Zkumavka s kofeinem ---------- */
 
-.avatar-zone {
+.gauge-zone {
   position: relative;
   z-index: 2;
   flex: 1;
@@ -374,203 +382,178 @@ p {
   padding: 4px 0;
 }
 
-.avatar {
+.gauge {
+  --fill-offset: 100%;
   position: relative;
-  width: clamp(180px, 31svh, 260px);
-  aspect-ratio: 1;
+  width: clamp(150px, 30svh, 220px);
+  aspect-ratio: 3 / 5;
   display: grid;
   place-items: center;
 }
 
-.avatar__ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-  overflow: visible;
-  pointer-events: none;
-}
-
-.avatar__track,
-.avatar__progress {
-  fill: none;
-}
-
-.avatar__track {
-  stroke: rgba(241, 226, 209, 0.14);
-  stroke-width: 1.3;
-}
-
-.avatar__progress {
-  stroke: url(#ringGradient);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  filter: url(#ringGlow);
-  transition: stroke-dashoffset 1.1s var(--ease-out);
-}
-
-.avatar__marker {
-  fill: var(--cream);
-  opacity: 0.9;
-  filter: drop-shadow(0 0 4px rgba(241, 226, 209, 0.9));
-  transition: opacity 0.3s ease;
-}
-
-/* ---------- Kávek — assety z Media/Avatar ---------- */
-
-.avatar {
-  --kavek-idle: 5.6s;
-  --kavek-blink: 5.6s;
-  --kavek-tilt: 1.5deg;
-  --kavek-lift: -3px;
-}
-
-.avatar[data-mood="sleepy"] {
-  --kavek-idle: 7.6s;
-  --kavek-blink: 9s;
-  --kavek-tilt: 2.4deg;
-  --kavek-lift: -2px;
-}
-
-.avatar[data-mood="waking"] {
-  --kavek-idle: 6.4s;
-  --kavek-blink: 4.2s;
-  --kavek-tilt: 1.9deg;
-  --kavek-lift: -2.5px;
-}
-
-.avatar[data-mood="calm"] {
-  --kavek-idle: 5.2s;
-  --kavek-blink: 5.6s;
-  --kavek-tilt: 1.5deg;
-  --kavek-lift: -3px;
-}
-
-.avatar[data-mood="happy"] {
-  --kavek-idle: 3.9s;
-  --kavek-blink: 4.6s;
-  --kavek-tilt: 1.8deg;
-  --kavek-lift: -5px;
-}
-
-.avatar[data-mood="wired"] {
-  --kavek-idle: 1.9s;
-  --kavek-blink: 2.8s;
-  --kavek-tilt: 1.1deg;
-  --kavek-lift: -2px;
-}
-
-.kavek {
+.tube {
   position: relative;
   z-index: 1;
-  width: 72%;
-  height: 84%;
-  aspect-ratio: 5 / 6;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.kavek::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 5%;
-  width: 42%;
-  height: 4%;
-  border-radius: 50%;
-  background: var(--avatar-shadow);
-  filter: blur(4px);
-  opacity: 0.48;
-  transform: translateX(-50%);
-}
-
-.kavek__state {
-  position: absolute;
-  inset: 0;
-  display: none;
-  transform-origin: 50% 68%;
-  animation: kavek-breathe var(--kavek-idle) ease-in-out infinite;
-  will-change: transform;
-}
-
-.avatar[data-mood="sleepy"] .kavek__state--sleepy,
-.avatar[data-mood="waking"] .kavek__state--waking,
-.avatar[data-mood="calm"] .kavek__state--calm,
-.avatar[data-mood="happy"] .kavek__state--happy,
-.avatar[data-mood="wired"] .kavek__state--wired {
-  display: block;
-}
-
-.avatar[data-mood="happy"] .kavek__state {
-  animation-name: kavek-bounce;
-}
-
-.kavek__scene {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 60%;
-}
-
-.kavek__art {
-  position: absolute;
-  inset: 0;
-  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 14px rgba(51, 9, 26, 0.28));
+  overflow: visible;
+  filter: drop-shadow(0 10px 16px rgba(51, 9, 26, 0.24));
 }
 
-.kavek__eye {
-  position: absolute;
-  display: block;
-  transform-origin: 50% 45%;
-  animation: kavek-blink var(--kavek-blink) ease-in-out infinite;
+.tube__coffee-top {
+  stop-color: var(--coffee-top);
+}
+
+.tube__coffee-mid {
+  stop-color: var(--coffee-mid);
+}
+
+.tube__coffee-bottom {
+  stop-color: var(--coffee-bottom);
+}
+
+.tube__glass-edge {
+  stop-color: rgba(255, 255, 255, 0.34);
+}
+
+.tube__glass-mid {
+  stop-color: rgba(255, 255, 255, 0.06);
+}
+
+.tube__shadow {
+  fill: var(--tube-shadow);
+  opacity: 0.5;
+  filter: blur(2px);
+}
+
+.tube__glass {
+  stroke: var(--tube-stroke);
+  stroke-width: 2.6;
+}
+
+.tube__level {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transform: translateY(var(--fill-offset));
+  transition: transform 1.15s var(--ease-out);
   will-change: transform;
 }
 
-.kavek__eye--happy-left {
-  left: 14.75%;
-  top: 35.63%;
-  width: 26.75%;
-  height: 22.5%;
+.tube__liquid {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: tube-sway 4.6s ease-in-out infinite;
 }
 
-.kavek__eye--happy-right {
-  left: 58.5%;
-  top: 35.63%;
-  width: 26.75%;
-  height: 22.5%;
+.tube__wave {
+  fill: var(--foam);
+  opacity: 0.85;
+  animation: tube-wave 3.2s ease-in-out infinite alternate;
 }
 
-.kavek__eye--crazy-left {
-  left: 25.5%;
-  top: 33.54%;
-  width: 22%;
-  height: 17.92%;
+.tube__foam {
+  fill: rgba(255, 255, 255, 0.48);
 }
 
-.kavek__eye--crazy-right {
-  left: 53.25%;
-  top: 34.17%;
-  width: 20.5%;
-  height: 16.67%;
+.tube__bubble {
+  fill: rgba(255, 255, 255, 0.58);
+  animation: tube-bubble 3.6s ease-in infinite;
 }
 
-.avatar[data-mood="waking"] .kavek__eye {
-  animation-name: kavek-peek;
+.tube__bubble--2 {
+  animation-delay: -1.1s;
+  animation-duration: 4.2s;
 }
 
-.avatar[data-mood="wired"] .kavek__scene {
-  animation: kavek-jitter 1.7s steps(2, end) infinite;
+.tube__bubble--3 {
+  animation-delay: -2.3s;
+  animation-duration: 3.1s;
 }
 
-.avatar.is-sipping .kavek {
-  animation: kavek-sip 900ms var(--ease-spring) both;
+.tube__bubble--4 {
+  animation-delay: -0.6s;
+  animation-duration: 4.8s;
+}
+
+.tube__shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.62);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.78;
+}
+
+.tube__shine--thin {
+  stroke-width: 1.2;
+  opacity: 0.34;
+}
+
+.tube__ticks path {
+  stroke: var(--tick);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.tube__tick-label {
+  fill: var(--tick-text);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.82;
+}
+
+.tube__rim {
+  fill: var(--rim);
+  stroke: var(--tube-stroke);
+  stroke-width: 2.2;
+}
+
+.tube__rim-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.tube__steam {
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.gauge[data-over="true"] {
+  --coffee-top: #e88777;
+  --coffee-mid: #c63c58;
+  --coffee-bottom: #7d1234;
+}
+
+.gauge[data-over="true"] .tube__steam {
+  opacity: 0.55;
+  animation: tube-steam 2.4s ease-in-out infinite;
+}
+
+.gauge__percent {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(51, 9, 26, 0.1);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.gauge.is-sipping .tube__liquid {
+  animation: tube-splash 900ms var(--ease-spring) both;
 }
 
 /* ---------- Čísla ---------- */
@@ -1980,7 +1963,15 @@ p {
   --logo-rust: #822c29;
   --logo-surface: #140b0d;
 
-  --avatar-shadow: rgba(0, 0, 0, 0.62);
+  --coffee-top: #efa095;
+  --coffee-mid: #bd5065;
+  --coffee-bottom: #6e1638;
+  --foam: #ffd9cd;
+  --tube-stroke: rgba(255, 235, 222, 0.72);
+  --tube-shadow: rgba(0, 0, 0, 0.62);
+  --tick: rgba(241, 226, 209, 0.5);
+  --tick-text: rgba(241, 226, 209, 0.78);
+  --rim: rgba(255, 235, 222, 0.52);
 }
 
 :root[data-theme="dark"] body {
@@ -2067,8 +2058,21 @@ p {
   background: radial-gradient(circle, rgba(224, 112, 155, 0.32), transparent 64%);
 }
 
-:root[data-theme="dark"] .avatar__track {
-  stroke: rgba(241, 226, 209, 0.24);
+:root[data-theme="dark"] .tube {
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.58));
+}
+
+:root[data-theme="dark"] .tube__glass-edge {
+  stop-color: rgba(255, 235, 222, 0.24);
+}
+
+:root[data-theme="dark"] .tube__glass-mid {
+  stop-color: rgba(255, 235, 222, 0.04);
+}
+
+:root[data-theme="dark"] .gauge__percent {
+  background: rgba(241, 226, 209, 0.1);
+  color: var(--cream);
 }
 
 :root[data-theme="dark"] .hero__stats {
@@ -2136,10 +2140,6 @@ p {
   background: linear-gradient(150deg, rgba(241, 226, 209, 0.16), rgba(241, 226, 209, 0.05));
   color: var(--cream);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-:root[data-theme="dark"] .kavek__art {
-  filter: drop-shadow(0 10px 20px rgba(20, 3, 10, 0.6));
 }
 
 /* ---------- Navigace ---------- */
@@ -2383,80 +2383,64 @@ p {
   }
 }
 
-@keyframes kavek-breathe {
+@keyframes tube-sway {
   0%,
   100% {
-    transform: rotate(calc(-1 * var(--kavek-tilt))) translateY(0) scale(1);
+    transform: rotate(-1.2deg);
   }
   50% {
-    transform: rotate(var(--kavek-tilt)) translateY(var(--kavek-lift)) scale(1.035);
+    transform: rotate(1.2deg);
   }
 }
 
-@keyframes kavek-bounce {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
+@keyframes tube-wave {
+  from {
+    transform: translateX(-2px) skewX(-5deg);
   }
-  50% {
-    transform: translateY(-5px) scale(1.06);
-  }
-}
-
-@keyframes kavek-blink {
-  0%,
-  88%,
-  100% {
-    transform: scaleY(1);
-  }
-  91% {
-    transform: scaleY(0.04);
-  }
-  94% {
-    transform: scaleY(1);
+  to {
+    transform: translateX(2px) skewX(5deg);
   }
 }
 
-@keyframes kavek-peek {
-  0%,
-  100% {
-    transform: scaleY(0.52) translateY(8%);
-  }
-  46%,
-  60% {
-    transform: scaleY(1) translateY(0);
-  }
-  72% {
-    transform: scaleY(0.04) translateY(0);
-  }
-}
-
-@keyframes kavek-jitter {
-  0%,
-  100% {
-    transform: translate(0, 0);
+@keyframes tube-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.4);
   }
   25% {
-    transform: translate(1px, -1px);
+    opacity: 0.75;
   }
-  50% {
-    transform: translate(-1px, 0);
-  }
-  75% {
-    transform: translate(1px, 1px);
+  100% {
+    opacity: 0;
+    transform: translateY(-80px) scale(1.1);
   }
 }
 
-@keyframes kavek-sip {
+@keyframes tube-steam {
   0%,
   100% {
-    transform: translateY(0) scale(1);
+    opacity: 0.18;
+    transform: translateY(2px);
   }
-  32% {
-    transform: translateY(-6px) scale(1.04);
+  50% {
+    opacity: 0.62;
+    transform: translateY(-4px);
   }
-  62% {
-    transform: translateY(1px) scale(0.99);
+}
+
+@keyframes tube-splash {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  24% {
+    transform: rotate(-3deg) scale(1.04);
+  }
+  52% {
+    transform: rotate(2deg) scale(0.98);
+  }
+  76% {
+    transform: rotate(-1deg) scale(1.02);
   }
 }
 
@@ -2597,8 +2581,8 @@ p {
     font-size: 33px;
   }
 
-  .avatar {
-    width: clamp(150px, 28svh, 190px);
+  .gauge {
+    width: clamp(132px, 26svh, 180px);
   }
 
   .actions {
