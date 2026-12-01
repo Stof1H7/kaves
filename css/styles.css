@@ -383,7 +383,7 @@ p {
 }
 
 .gauge {
-  --fill-offset: 168px;
+  --fill-offset: -168px;
   position: relative;
   height: clamp(92px, 18svh, 124px);
   width: auto;
