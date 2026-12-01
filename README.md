@@ -61,19 +61,20 @@ mocha gradient, výraznější růžovou zář a zvýrazněný panel s denním p
 
 ## Avatar Kávek
 
-Kávek je kávové zrno inspirované referenčním obrázkem: růžové tělo, tmavý obrys,
-vlnitá středová čára a velké lesklé oči. Nahrazuje původní ikonu v hero kartě a zabírá
-větší část horního sektoru; kolem zůstává jen plnící se kruh denního kofeinu. Výraz
-a animace se mění podle poměru dnešního kofeinu k limitu:
+Kávek vychází přímo z obrázků v `Media/Avatar/` — jednotlivé stavy mají odstraněné
+pozadí a zachovaný původní vizuál. Obrázky jsou rozvrstvené na tělo a samostatné oči,
+díky čemuž lze přidat mrkání i jemný pohyb bez překreslení předlohy. Průhledné assety
+se generují skriptem `scripts/build_avatar_assets.py`. Kolem avatara zůstává plnící se
+kruh denního kofeinu. Výraz a animace se mění podle poměru dnešního kofeinu k limitu:
 
-- do **25 %** ospalý — zavřené oči, jemné přimhouření a pomalé kývání
-- do **50 %** probouzející se — oči se pomalu otevírají a zavírají
-- do **100 %** čilý a neutrální — velké otevřené oči, občasné mrknutí
-- do **120 %** spokojený — oči v úsměvných obloučcích a zvýrazněné tváře
-- nad **120 %** přejetý — ještě větší oči, cukající panenka a rychlejší pohyb
+- do **25 %** ospalý — `sleep.jpeg`, pomalé dýchání a jemné houpání
+- do **50 %** probouzející se — `happy.jpeg` s přimhouřenými očima, které se pomalu otevírají
+- do **100 %** čilý a neutrální — `happy.jpeg` s plnýma očima a občasným mrknutím
+- do **120 %** spokojený — `suepr_happy.jpeg`, živější dýchání a nadskočení
+- nad **120 %** přejetý — `crazy.jpeg`, rychlé dýchání, mrkání a mikro-záchvěvy
 
-Kávek se jemně houpe, mrká a po každém zápisu kávy krátce poskočí. Každý stav má
-vlastní tempo a pohyb očí. Při `prefers-reduced-motion` zůstává statický.
+Každý stav dýchá vlastním tempem; oči mrkají, probouzející se stav koukuje a po zápisu
+kávy Kávek krátce poskočí. Při `prefers-reduced-motion` zůstává statický.
 
 ## Loading screen
 

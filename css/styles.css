@@ -19,18 +19,7 @@
   --heading: var(--espresso);
   --boot-bg: #f1e2d1;
 
-  --kavek-body-top: #e29089;
-  --kavek-body-mid: #b76365;
-  --kavek-body-bottom: #6f1d32;
-  --kavek-rim: #33091a;
-  --kavek-outline: #33091a;
-  --kavek-crease: #33091a;
-  --kavek-crease-light: rgba(226, 144, 137, 0.55);
-  --kavek-feature: #fffafa;
-  --kavek-pupil: #33091a;
-  --kavek-cheek: rgba(226, 144, 137, 0.72);
-  --kavek-jolt: #e29089;
-  --kavek-shadow: rgba(51, 9, 26, 0.46);
+  --avatar-shadow: rgba(51, 9, 26, 0.46);
 
   --radius-xl: 32px;
   --radius-lg: 26px;
@@ -430,40 +419,46 @@ p {
   transition: opacity 0.3s ease;
 }
 
-/* ---------- Kávek ---------- */
+/* ---------- Kávek — assety z Media/Avatar ---------- */
 
 .avatar {
   --kavek-idle: 5.6s;
+  --kavek-blink: 5.6s;
   --kavek-tilt: 1.5deg;
   --kavek-lift: -3px;
 }
 
 .avatar[data-mood="sleepy"] {
   --kavek-idle: 7.6s;
+  --kavek-blink: 9s;
   --kavek-tilt: 2.4deg;
   --kavek-lift: -2px;
 }
 
 .avatar[data-mood="waking"] {
   --kavek-idle: 6.4s;
+  --kavek-blink: 4.2s;
   --kavek-tilt: 1.9deg;
   --kavek-lift: -2.5px;
 }
 
 .avatar[data-mood="calm"] {
   --kavek-idle: 5.2s;
+  --kavek-blink: 5.6s;
   --kavek-tilt: 1.5deg;
   --kavek-lift: -3px;
 }
 
 .avatar[data-mood="happy"] {
   --kavek-idle: 3.9s;
+  --kavek-blink: 4.6s;
   --kavek-tilt: 1.8deg;
-  --kavek-lift: -4px;
+  --kavek-lift: -5px;
 }
 
 .avatar[data-mood="wired"] {
   --kavek-idle: 1.9s;
+  --kavek-blink: 2.8s;
   --kavek-tilt: 1.1deg;
   --kavek-lift: -2px;
 }
@@ -471,8 +466,9 @@ p {
 .kavek {
   position: relative;
   z-index: 1;
-  width: 92%;
-  aspect-ratio: 1;
+  width: 72%;
+  height: 84%;
+  aspect-ratio: 5 / 6;
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -482,186 +478,95 @@ p {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 1%;
-  width: 38%;
+  bottom: 5%;
+  width: 42%;
   height: 4%;
   border-radius: 50%;
-  background: var(--kavek-shadow);
+  background: var(--avatar-shadow);
   filter: blur(4px);
-  opacity: 0.5;
+  opacity: 0.48;
   transform: translateX(-50%);
 }
 
-.kavek__svg {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 50% 62%;
-  filter: drop-shadow(0 10px 16px rgba(51, 9, 26, 0.3));
-  animation: kavek-idle var(--kavek-idle) ease-in-out infinite;
+.kavek__state {
+  position: absolute;
+  inset: 0;
+  display: none;
+  transform-origin: 50% 68%;
+  animation: kavek-breathe var(--kavek-idle) ease-in-out infinite;
   will-change: transform;
 }
 
-.kavek__body {
-  transform-box: fill-box;
-  transform-origin: 50% 82%;
-}
-
-.kavek__bean {
-  stroke: var(--kavek-rim);
-  stroke-width: 4;
-}
-
-.kavek__gloss {
-  opacity: 0.5;
-}
-
-.kavek__crease {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.kavek__crease-shadow {
-  stroke: var(--kavek-crease);
-  stroke-width: 4.5;
-  opacity: 0.86;
-}
-
-.kavek__crease-light {
-  stroke: var(--kavek-crease-light);
-  stroke-width: 1.2;
-}
-
-.kavek__cheeks {
-  fill: var(--kavek-cheek);
-  opacity: 0.2;
-  transition: opacity 0.45s ease;
-}
-
-.avatar[data-mood="calm"] .kavek__cheeks {
-  opacity: 0.32;
-}
-
-.avatar[data-mood="happy"] .kavek__cheeks {
-  opacity: 0.7;
-}
-
-.avatar[data-mood="wired"] .kavek__cheeks {
-  opacity: 0.86;
-}
-
-.kavek__face {
-  display: none;
-}
-
-.avatar[data-mood="sleepy"] .kavek__face--sleepy,
-.avatar[data-mood="waking"] .kavek__face--waking,
-.avatar[data-mood="calm"] .kavek__face--calm,
-.avatar[data-mood="happy"] .kavek__face--happy,
-.avatar[data-mood="wired"] .kavek__face--wired {
+.avatar[data-mood="sleepy"] .kavek__state--sleepy,
+.avatar[data-mood="waking"] .kavek__state--waking,
+.avatar[data-mood="calm"] .kavek__state--calm,
+.avatar[data-mood="happy"] .kavek__state--happy,
+.avatar[data-mood="wired"] .kavek__state--wired {
   display: block;
 }
 
-.kavek__eye-line,
-.kavek__lid {
-  fill: none;
-  stroke: var(--kavek-outline);
-  stroke-width: 4;
-  stroke-linecap: round;
+.avatar[data-mood="happy"] .kavek__state {
+  animation-name: kavek-bounce;
 }
 
-.kavek__eye-white {
-  fill: var(--kavek-feature);
-  stroke: var(--kavek-outline);
-  stroke-width: 2;
+.kavek__scene {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 60%;
 }
 
-.kavek__pupil {
-  fill: var(--kavek-pupil);
-}
-
-.kavek__glint {
-  fill: #ffffff;
-  opacity: 0.92;
-}
-
-.kavek__glint--small {
-  opacity: 0.7;
-}
-
-.kavek__sleep-mark {
-  fill: none;
-  stroke: var(--kavek-outline);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.62;
-  animation: kavek-sleep 4.8s ease-in-out infinite;
-}
-
-.kavek__sleep-mark--small {
-  opacity: 0.42;
-  animation-delay: -2.4s;
-}
-
-.kavek__jolts {
-  display: none;
-  fill: none;
-  stroke: var(--kavek-jolt);
-  stroke-width: 3;
-  stroke-linecap: round;
-  opacity: 0.8;
-  animation: kavek-jolt 1.2s steps(2, end) infinite;
-}
-
-.avatar[data-mood="wired"] .kavek__jolts {
+.kavek__art {
+  position: absolute;
+  inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(51, 9, 26, 0.28));
 }
 
-.kavek__eye,
-.kavek__eye-line {
-  transform-box: fill-box;
-  transform-origin: center;
+.kavek__eye {
+  position: absolute;
+  display: block;
+  transform-origin: 50% 45%;
+  animation: kavek-blink var(--kavek-blink) ease-in-out infinite;
+  will-change: transform;
 }
 
-.kavek__face--sleepy .kavek__eye-line {
-  animation: kavek-drowse 4.8s ease-in-out infinite;
+.kavek__eye--happy-left {
+  left: 14.75%;
+  top: 35.63%;
+  width: 26.75%;
+  height: 22.5%;
 }
 
-.kavek__face--waking .kavek__eye {
-  animation: kavek-peek 4.2s ease-in-out infinite;
+.kavek__eye--happy-right {
+  left: 58.5%;
+  top: 35.63%;
+  width: 26.75%;
+  height: 22.5%;
 }
 
-.kavek__face--waking .kavek__lid {
-  animation: kavek-lid 4.2s ease-in-out infinite;
+.kavek__eye--crazy-left {
+  left: 25.5%;
+  top: 33.54%;
+  width: 22%;
+  height: 17.92%;
 }
 
-.kavek__face--calm .kavek__eye {
-  animation: kavek-blink var(--kavek-blink, 5.6s) ease-in-out infinite;
+.kavek__eye--crazy-right {
+  left: 53.25%;
+  top: 34.17%;
+  width: 20.5%;
+  height: 16.67%;
 }
 
-.kavek__face--happy .kavek__eye-line {
-  animation: kavek-happy 2.8s ease-in-out infinite;
+.avatar[data-mood="waking"] .kavek__eye {
+  animation-name: kavek-peek;
 }
 
-.kavek__face--wired .kavek__eye {
-  animation: kavek-blink 3.2s ease-in-out infinite;
-}
-
-.avatar[data-mood="happy"] .kavek__cheeks,
-.avatar[data-mood="wired"] .kavek__cheeks {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: kavek-cheek 2.6s ease-in-out infinite;
-}
-
-.kavek__pupil--twitch {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: kavek-twitch 1.7s steps(1, end) infinite;
+.avatar[data-mood="wired"] .kavek__scene {
+  animation: kavek-jitter 1.7s steps(2, end) infinite;
 }
 
 .avatar.is-sipping .kavek {
@@ -2075,18 +1980,7 @@ p {
   --logo-rust: #822c29;
   --logo-surface: #140b0d;
 
-  --kavek-body-top: #f2a09a;
-  --kavek-body-mid: #c47871;
-  --kavek-body-bottom: #841c41;
-  --kavek-rim: #2a0714;
-  --kavek-outline: #2a0714;
-  --kavek-crease: #2a0714;
-  --kavek-crease-light: rgba(242, 160, 154, 0.6);
-  --kavek-feature: #fffafa;
-  --kavek-pupil: #2a0714;
-  --kavek-cheek: rgba(242, 160, 154, 0.78);
-  --kavek-jolt: #f2a09a;
-  --kavek-shadow: rgba(0, 0, 0, 0.62);
+  --avatar-shadow: rgba(0, 0, 0, 0.62);
 }
 
 :root[data-theme="dark"] body {
@@ -2244,7 +2138,7 @@ p {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-:root[data-theme="dark"] .kavek__svg {
+:root[data-theme="dark"] .kavek__art {
   filter: drop-shadow(0 10px 20px rgba(20, 3, 10, 0.6));
 }
 
@@ -2489,120 +2383,67 @@ p {
   }
 }
 
-@keyframes kavek-idle {
+@keyframes kavek-breathe {
   0%,
   100% {
-    transform: rotate(calc(-1 * var(--kavek-tilt))) translateY(0);
+    transform: rotate(calc(-1 * var(--kavek-tilt))) translateY(0) scale(1);
   }
   50% {
-    transform: rotate(var(--kavek-tilt)) translateY(var(--kavek-lift));
+    transform: rotate(var(--kavek-tilt)) translateY(var(--kavek-lift)) scale(1.035);
+  }
+}
+
+@keyframes kavek-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.06);
   }
 }
 
 @keyframes kavek-blink {
   0%,
-  91%,
+  88%,
   100% {
     transform: scaleY(1);
   }
-  93.5% {
-    transform: scaleY(0.1);
+  91% {
+    transform: scaleY(0.04);
   }
-  96% {
+  94% {
     transform: scaleY(1);
-  }
-}
-
-@keyframes kavek-twitch {
-  0%,
-  44%,
-  56%,
-  100% {
-    transform: translateX(0);
-  }
-  45%,
-  55% {
-    transform: translateX(2.4px);
-  }
-}
-
-@keyframes kavek-drowse {
-  0%,
-  100% {
-    transform: translateY(0) scaleY(1);
-  }
-  50% {
-    transform: translateY(1px) scaleY(0.86);
   }
 }
 
 @keyframes kavek-peek {
   0%,
   100% {
-    transform: scaleY(0.72) translateY(1px);
+    transform: scaleY(0.52) translateY(8%);
   }
   46%,
   60% {
     transform: scaleY(1) translateY(0);
   }
   72% {
-    transform: scaleY(0.08) translateY(0);
+    transform: scaleY(0.04) translateY(0);
   }
 }
 
-@keyframes kavek-lid {
+@keyframes kavek-jitter {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translate(0, 0);
   }
-  46%,
-  60% {
-    transform: translateY(-2px);
-  }
-  72% {
-    transform: translateY(3px);
-  }
-}
-
-@keyframes kavek-happy {
-  0%,
-  100% {
-    transform: translateY(0) scaleY(1);
+  25% {
+    transform: translate(1px, -1px);
   }
   50% {
-    transform: translateY(-1px) scaleY(1.1);
+    transform: translate(-1px, 0);
   }
-}
-
-@keyframes kavek-cheek {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.08);
-  }
-}
-
-@keyframes kavek-sleep {
-  0%,
-  100% {
-    opacity: 0.22;
-    transform: translateY(2px);
-  }
-  50% {
-    opacity: 0.72;
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes kavek-jolt {
-  0%,
-  100% {
-    opacity: 0.28;
-  }
-  50% {
-    opacity: 0.9;
+  75% {
+    transform: translate(1px, 1px);
   }
 }
 

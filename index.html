@@ -385,116 +385,41 @@
                   </svg>
 
                   <div class="kavek" aria-hidden="true">
-                    <svg class="kavek__svg" viewBox="0 0 200 200" role="presentation" focusable="false">
-                      <defs>
-                        <radialGradient id="kavekBodyGradient" cx="36%" cy="24%" r="86%">
-                          <stop offset="0%" stop-color="var(--kavek-body-top)" />
-                          <stop offset="52%" stop-color="var(--kavek-body-mid)" />
-                          <stop offset="100%" stop-color="var(--kavek-body-bottom)" />
-                        </radialGradient>
-                        <linearGradient id="kavekGlossGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5" />
-                          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-                        </linearGradient>
-                      </defs>
+                    <div class="kavek__state kavek__state--sleepy">
+                      <div class="kavek__scene">
+                        <img class="kavek__art" src="Media/Avatar/avatar-sleep.webp" alt="" />
+                      </div>
+                    </div>
 
-                      <g class="kavek__body">
-                        <ellipse
-                          class="kavek__bean"
-                          cx="100"
-                          cy="100"
-                          rx="72"
-                          ry="88"
-                          transform="rotate(-4 100 100)"
-                          fill="url(#kavekBodyGradient)"
-                        />
-                        <ellipse
-                          class="kavek__gloss"
-                          cx="70"
-                          cy="44"
-                          rx="26"
-                          ry="13"
-                          transform="rotate(-24 70 44)"
-                          fill="url(#kavekGlossGradient)"
-                        />
+                    <div class="kavek__state kavek__state--waking">
+                      <div class="kavek__scene">
+                        <img class="kavek__art" src="Media/Avatar/avatar-happy-body.webp" alt="" />
+                        <img class="kavek__eye kavek__eye--happy-left" src="Media/Avatar/avatar-happy-eye-left.webp" alt="" />
+                        <img class="kavek__eye kavek__eye--happy-right" src="Media/Avatar/avatar-happy-eye-right.webp" alt="" />
+                      </div>
+                    </div>
 
-                        <g class="kavek__crease">
-                          <path class="kavek__crease-shadow" d="M100 14c-9 17 9 29 1 45-8 15 9 26 1 42-8 16 9 27 1 43-6 14 6 25 0 42" />
-                          <path class="kavek__crease-light" d="M104 14c-9 17 9 29 1 45-8 15 9 26 1 42-8 16 9 27 1 43-6 14 6 25 0 42" />
-                        </g>
+                    <div class="kavek__state kavek__state--calm">
+                      <div class="kavek__scene">
+                        <img class="kavek__art" src="Media/Avatar/avatar-happy-body.webp" alt="" />
+                        <img class="kavek__eye kavek__eye--happy-left" src="Media/Avatar/avatar-happy-eye-left.webp" alt="" />
+                        <img class="kavek__eye kavek__eye--happy-right" src="Media/Avatar/avatar-happy-eye-right.webp" alt="" />
+                      </div>
+                    </div>
 
-                        <g class="kavek__cheeks">
-                          <ellipse cx="47" cy="128" rx="10" ry="6" />
-                          <ellipse cx="153" cy="128" rx="10" ry="6" />
-                        </g>
+                    <div class="kavek__state kavek__state--happy">
+                      <div class="kavek__scene">
+                        <img class="kavek__art" src="Media/Avatar/avatar-super-happy.webp" alt="" />
+                      </div>
+                    </div>
 
-                        <g class="kavek__face kavek__face--sleepy">
-                          <path class="kavek__eye-line" d="M52 98c9 9 23 9 32 0" />
-                          <path class="kavek__eye-line" d="M116 98c9 9 23 9 32 0" />
-                          <path class="kavek__sleep-mark" d="M151 48h11l-11 12h11" />
-                          <path class="kavek__sleep-mark kavek__sleep-mark--small" d="M165 30h8l-8 9h8" />
-                        </g>
-
-                        <g class="kavek__face kavek__face--waking">
-                          <g class="kavek__eye">
-                            <ellipse class="kavek__eye-white" cx="70" cy="99" rx="16" ry="8" />
-                            <ellipse class="kavek__pupil" cx="72" cy="101" rx="8" ry="6" />
-                            <ellipse class="kavek__glint" cx="68" cy="98" rx="2.6" ry="3" />
-                          </g>
-                          <g class="kavek__eye">
-                            <ellipse class="kavek__eye-white" cx="130" cy="99" rx="16" ry="8" />
-                            <ellipse class="kavek__pupil" cx="128" cy="101" rx="8" ry="6" />
-                            <ellipse class="kavek__glint" cx="125" cy="98" rx="2.6" ry="3" />
-                          </g>
-                          <path class="kavek__lid" d="M53 95c9-6 24-6 33 0" />
-                          <path class="kavek__lid" d="M114 95c9-6 24-6 33 0" />
-                        </g>
-
-                        <g class="kavek__face kavek__face--calm">
-                          <g class="kavek__eye">
-                            <ellipse class="kavek__eye-white" cx="70" cy="96" rx="16" ry="18" />
-                            <ellipse class="kavek__pupil" cx="72" cy="98" rx="11" ry="13" />
-                            <ellipse class="kavek__glint" cx="66" cy="91" rx="4.4" ry="5" />
-                            <circle class="kavek__glint kavek__glint--small" cx="76" cy="103" r="1.8" />
-                          </g>
-                          <g class="kavek__eye">
-                            <ellipse class="kavek__eye-white" cx="130" cy="96" rx="16" ry="18" />
-                            <ellipse class="kavek__pupil" cx="128" cy="98" rx="11" ry="13" />
-                            <ellipse class="kavek__glint" cx="124" cy="91" rx="4.4" ry="5" />
-                            <circle class="kavek__glint kavek__glint--small" cx="132" cy="103" r="1.8" />
-                          </g>
-                        </g>
-
-                        <g class="kavek__face kavek__face--happy">
-                          <path class="kavek__eye-line" d="M52 101c8-11 24-11 32 0" />
-                          <path class="kavek__eye-line" d="M116 101c8-11 24-11 32 0" />
-                        </g>
-
-                        <g class="kavek__face kavek__face--wired">
-                          <g class="kavek__eye">
-                            <ellipse class="kavek__eye-white" cx="70" cy="94" rx="17" ry="19" />
-                            <ellipse class="kavek__pupil" cx="72" cy="97" rx="10" ry="12" />
-                            <ellipse class="kavek__glint" cx="67" cy="90" rx="4" ry="4.6" />
-                            <circle class="kavek__glint kavek__glint--small" cx="76" cy="102" r="1.7" />
-                          </g>
-                          <g class="kavek__eye">
-                            <ellipse class="kavek__eye-white" cx="130" cy="94" rx="17" ry="19" />
-                            <ellipse class="kavek__pupil kavek__pupil--twitch" cx="128" cy="97" rx="10" ry="12" />
-                            <ellipse class="kavek__glint" cx="125" cy="90" rx="4" ry="4.6" />
-                            <circle class="kavek__glint kavek__glint--small" cx="132" cy="102" r="1.7" />
-                          </g>
-                        </g>
-
-                        <g class="kavek__jolts">
-                          <path d="M34 66l-10-7" />
-                          <path d="M30 86l-12 2" />
-                          <path d="M42 48l-6-11" />
-                          <path d="M166 65l10-8" />
-                          <path d="M168 86l12 2" />
-                          <path d="M158 47l7-11" />
-                        </g>
-                      </g>
-                    </svg>
+                    <div class="kavek__state kavek__state--wired">
+                      <div class="kavek__scene">
+                        <img class="kavek__art" src="Media/Avatar/avatar-crazy-body.webp" alt="" />
+                        <img class="kavek__eye kavek__eye--crazy-left" src="Media/Avatar/avatar-crazy-eye-left.webp" alt="" />
+                        <img class="kavek__eye kavek__eye--crazy-right" src="Media/Avatar/avatar-crazy-eye-right.webp" alt="" />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
