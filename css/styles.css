@@ -385,7 +385,9 @@ p {
 .gauge {
   --fill-offset: 100%;
   position: relative;
-  width: clamp(150px, 30svh, 220px);
+  height: clamp(150px, 24svh, 220px);
+  width: auto;
+  max-width: 72%;
   aspect-ratio: 3 / 5;
   display: grid;
   place-items: center;
@@ -2582,7 +2584,9 @@ p {
   }
 
   .gauge {
-    width: clamp(132px, 26svh, 180px);
+    height: clamp(132px, 20svh, 180px);
+    width: auto;
+    max-width: 72%;
   }
 
   .actions {
