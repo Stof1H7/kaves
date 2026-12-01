@@ -32,7 +32,9 @@ Media/                původní podklady (paleta, logo)
 | `--cocoa` | `#541a1a` | tmavé gradienty |
 | `--espresso` | `#2a0d12` | **přidaný tón** pro hloubku hero karty a hlavní text |
 
-Logo je dvoubarevné (sand + wine), proto je umístěné na tmavé hero kartě, kde je dobře čitelné.
+Logo používá stejné barvy jako loading screen: **wine + cocoa na cream podkladu**.
+Na hlavní obrazovce má vlastní cream plaketu v horní části hero, takže zůstává
+čititelné v režimu Latte i Espresso. PWA ikony mají stejný plochý cream podklad.
 
 ## Režim vzhledu
 
@@ -40,7 +42,8 @@ V Nastavení je nahoře přepínač **Latte** (světlý) / **Espresso** (tmavý)
 Volba se ukládá do `localStorage` pod klíčem `kaves.theme.v1`, aplikuje se ještě před
 vykreslením stránky (žádný blikající přechod) a mění i `theme-color` prohlížeče.
 Tmavý režim používá hluboké espresso plochy a světlejší vínový akcent, aby zůstal
-kontrast textu, grafů i tlačítek.
+kontrast textu, grafů i tlačítek. Horní hero karta má v Espressu vlastní světlejší
+mocha gradient, výraznější růžovou zář a zvýrazněný panel s denním počítadlem kofeinu.
 
 ## Rozvržení hlavní obrazovky
 
