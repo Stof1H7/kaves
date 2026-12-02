@@ -51,8 +51,10 @@ Volba se ukládá do `localStorage` pod klíčem `kaves.theme.v1`, aplikuje se j
 vykreslením stránky (žádný blikající přechod) a mění i `theme-color` prohlížeče.
 Tmavý režim používá hluboké espresso plochy a světlejší vínový akcent, aby zůstal
 kontrast textu, grafů i tlačítek. Horní sektor má v Espressu vlastní mocha gradient
-a světlejší odstíny kávy. Povrchy napříč aplikací používají jednotné světlo, hloubku
-a plynulé G2/squircle rohy (v nepodporovaných prohlížečích klasické zaoblení).
+a světlejší odstíny kávy. Přepnutí se na podporovaných prohlížečích prolne přes
+View Transition, takže barvy přecházejí postupně. Povrchy napříč aplikací používají
+jednotné světlo, hloubku a plynulé G2/squircle rohy (v nepodporovaných prohlížečích
+klasické zaoblení).
 
 ## Rozvržení hlavní obrazovky
 
@@ -63,11 +65,12 @@ a plynulé G2/squircle rohy (v nepodporovaných prohlížečích klasické zaobl
 ## Kávová hladina
 
 Celé pozadí horního sektoru se plní kávou podle poměru dnešního kofeinu k nastavenému
-limitu. Hladina se plynule zvedá, na povrchu se pomalu vlní jediná plynulá vlna
-a uvnitř stoupají jemné bubliny. Aktuální množství, limit a zbývající kofein jsou rozložené
-přes celý indikátor. Po překročení limitu se káva přebarví do výstražných vínových
-tónů a po novém zápisu hladina krátce pulzne. Při `prefers-reduced-motion` zůstávají
-vlna, bubliny i přechody statické.
+limitu. Hladina se plynule zvedá, na povrchu se pomalu vlní jediná vlna s hladce
+navazujícím cyklem a uvnitř stoupají jemné bubliny. Aktuální množství, limit a zbývající
+kofein jsou rozložené přes celý indikátor. Po překročení limitu se káva přebarví do
+výstražných vínových tónů. Po zápisu se nad hladinou krátce objeví hlava espresso
+stroje, ze které padají kapky a dopadají na kávu. Při `prefers-reduced-motion`
+zůstává vlna, kapky i přechody statické.
 
 ## Loading screen
 

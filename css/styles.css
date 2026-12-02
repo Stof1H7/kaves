@@ -361,13 +361,13 @@ p {
   height: 48px;
   background: var(--coffee-wave);
   pointer-events: none;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 48'%3E%3Cpath d='M0 24C60 12 120 12 180 24S300 36 360 24S420 12 480 24V48H0Z' fill='black'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 48'%3E%3Cpath d='M0 24C60 12 120 12 180 24S300 36 360 24S420 12 480 24V48H0Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 48'%3E%3Cpath d='M0 24C40 34 60 36 90 36C120 36 140 34 180 24C220 14 240 12 270 12C300 12 320 14 360 24V48H0Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 48'%3E%3Cpath d='M0 24C40 34 60 36 90 36C120 36 140 34 180 24C220 14 240 12 270 12C300 12 320 14 360 24V48H0Z' fill='black'/%3E%3C/svg%3E");
   -webkit-mask-repeat: repeat-x;
   mask-repeat: repeat-x;
-  -webkit-mask-size: 480px 48px;
-  mask-size: 480px 48px;
-  animation: coffee-wave 18s linear infinite;
+  -webkit-mask-size: 360px 48px;
+  mask-size: 360px 48px;
+  animation: coffee-wave 20s linear infinite;
   will-change: transform;
 }
 
@@ -419,6 +419,115 @@ p {
   height: 3px;
   animation-delay: -7.5s;
   animation-duration: 7s;
+}
+
+/* ---------- Espresso machine při zápisu ---------- */
+
+.hero__brew {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease-out);
+}
+
+.hero.is-brewing .hero__brew {
+  opacity: 1;
+}
+
+.hero__brew-head {
+  position: absolute;
+  top: 57px;
+  left: 50%;
+  width: 54px;
+  height: 11px;
+  transform: translateX(-50%);
+  border-radius: 11px 11px 7px 7px;
+  corner-shape: squircle;
+  border: 1px solid rgba(255, 245, 230, 0.58);
+  background: linear-gradient(180deg, #f4e8dc 0%, #c9ab99 42%, #76544d 100%);
+  box-shadow:
+    0 8px 14px -10px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  animation: brew-head-in 0.5s var(--ease-spring) both;
+}
+
+.hero__brew-head::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 28px;
+  height: 9px;
+  transform: translateX(-50%);
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #e8d6c6, #8e6b60);
+  border: 1px solid rgba(255, 245, 230, 0.4);
+}
+
+.hero__brew-head::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 13px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(180deg, #a38273, #4c302b);
+  box-shadow: inset 0 -1px 0 rgba(255, 236, 214, 0.24);
+}
+
+.hero__brew-stream {
+  position: absolute;
+  top: 75px;
+  bottom: min(var(--coffee-level), calc(100% - 90px));
+  width: 2px;
+  transition: bottom 0.85s var(--ease-out);
+}
+
+.hero__brew-stream--left {
+  left: calc(50% - 5px);
+}
+
+.hero__brew-stream--right {
+  left: calc(50% + 5px);
+}
+
+.hero__drop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 5px;
+  height: 9px;
+  border-radius: 50% 50% 55% 55% / 42% 42% 100% 100%;
+  background: linear-gradient(180deg, #dfa47f 0%, #a45d48 48%, #562523 100%);
+  box-shadow: 0 0 8px rgba(223, 164, 127, 0.28);
+  opacity: 0;
+  animation: espresso-drip 1.15s cubic-bezier(0.48, 0.04, 0.82, 0.46) infinite;
+}
+
+.hero__drop--offset {
+  animation-delay: 0.3s;
+}
+
+.hero__drop--late {
+  animation-delay: 0.62s;
+}
+
+.hero__brew-splash {
+  position: absolute;
+  left: 50%;
+  bottom: min(calc(var(--coffee-level) - 4px), calc(100% - 94px));
+  width: 44px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 226, 194, 0.26);
+  box-shadow: 0 0 10px rgba(255, 220, 184, 0.12);
+  opacity: 0;
+  animation: espresso-splash 1.15s ease-out infinite;
+  transition: bottom 0.85s var(--ease-out);
 }
 
 .hero[data-over="true"] {
@@ -2353,6 +2462,27 @@ p {
    Animace
    ============================================================ */
 
+/* Přepínání tématu se prolne přes snímky starého a nového stavu. */
+::view-transition-old(root) {
+  animation: theme-fade-out 0.46s ease both;
+}
+
+::view-transition-new(root) {
+  animation: theme-fade-in 0.46s ease both;
+}
+
+@keyframes theme-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes theme-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes drift {
   from {
     transform: translate3d(0, 0, 0) scale(1);
@@ -2374,12 +2504,67 @@ p {
   }
 }
 
-@keyframes coffee-wave {
+@keyframes brew-head-in {
   from {
-    transform: translate3d(0, 0, 0);
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.9);
   }
   to {
-    transform: translate3d(-480px, 0, 0);
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes espresso-drip {
+  0%,
+  6% {
+    opacity: 0;
+    top: 0;
+    transform: translate(-50%, -50%) scale(0.55, 0.7);
+  }
+  16% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    top: 100%;
+    transform: translate(-50%, -50%) scale(1.15, 1.4);
+  }
+}
+
+@keyframes espresso-splash {
+  0%,
+  18% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.35);
+  }
+  38% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.6);
+  }
+}
+
+@keyframes coffee-wave {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-90px, -2px, 0);
+  }
+  50% {
+    transform: translate3d(-180px, 0, 0);
+  }
+  75% {
+    transform: translate3d(-270px, 2px, 0);
+  }
+  100% {
+    transform: translate3d(-360px, 0, 0);
   }
 }
 

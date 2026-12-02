@@ -132,22 +132,36 @@
 
   function applyTheme(theme, options = {}) {
     const next = theme === "dark" ? "dark" : "light";
-    state.theme = next;
-    document.documentElement.dataset.theme = next;
-    document.documentElement.style.colorScheme = next;
 
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", THEME_COLORS[next]);
+    const commit = () => {
+      state.theme = next;
+      document.documentElement.dataset.theme = next;
+      document.documentElement.style.colorScheme = next;
 
-    syncLogoAssets(next);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", THEME_COLORS[next]);
 
-    $$("[data-set-theme]").forEach((button) => {
-      const checked = button.dataset.setTheme === next;
-      button.setAttribute("aria-checked", String(checked));
-      button.tabIndex = checked ? 0 : -1;
-    });
+      syncLogoAssets(next);
 
-    if (options.persist !== false) saveTheme(next);
+      $$("[data-set-theme]").forEach((button) => {
+        const checked = button.dataset.setTheme === next;
+        button.setAttribute("aria-checked", String(checked));
+        button.tabIndex = checked ? 0 : -1;
+      });
+
+      if (options.persist !== false) saveTheme(next);
+    };
+
+    const canFade =
+      options.animate &&
+      typeof document.startViewTransition === "function" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (canFade) {
+      document.startViewTransition(commit);
+    } else {
+      commit();
+    }
   }
 
   /* ---------- DOM ---------- */
@@ -510,13 +524,18 @@
   }
 
   function pulseHero() {
-    els.hero.classList.remove("is-sipping");
+    els.hero.classList.remove("is-sipping", "is-brewing");
     void els.hero.offsetWidth;
-    els.hero.classList.add("is-sipping");
+    els.hero.classList.add("is-sipping", "is-brewing");
+
     window.clearTimeout(pulseHero.timer);
+    window.clearTimeout(pulseHero.brewTimer);
     pulseHero.timer = window.setTimeout(() => {
       els.hero.classList.remove("is-sipping");
     }, 900);
+    pulseHero.brewTimer = window.setTimeout(() => {
+      els.hero.classList.remove("is-brewing");
+    }, 1900);
   }
 
   function showToast(message) {
@@ -536,7 +555,9 @@
 
     const themeButton = target.closest("[data-set-theme]");
     if (themeButton) {
-      applyTheme(themeButton.dataset.setTheme);
+      applyTheme(themeButton.dataset.setTheme, {
+        animate: themeButton.dataset.setTheme !== state.theme,
+      });
       return;
     }
 
@@ -597,7 +618,8 @@
     const themeFocused = document.activeElement?.closest?.("[data-set-theme]");
     if (themeFocused && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
       event.preventDefault();
-      applyTheme(state.theme === "dark" ? "light" : "dark");
+      const nextTheme = state.theme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme, { animate: true });
       $(`[data-set-theme="${state.theme}"]`)?.focus();
       return;
     }
