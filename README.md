@@ -63,11 +63,11 @@ a plynulé G2/squircle rohy (v nepodporovaných prohlížečích klasické zaobl
 ## Kávová hladina
 
 Celé pozadí horního sektoru se plní kávou podle poměru dnešního kofeinu k nastavenému
-limitu. Hladina se plynule zvedá, na povrchu se překrývají dvě animované vlny a uvnitř
-stoupají jemné bubliny. Aktuální množství, limit a zbývající kofein jsou rozložené
+limitu. Hladina se plynule zvedá, na povrchu se pomalu vlní jediná plynulá vlna
+a uvnitř stoupají jemné bubliny. Aktuální množství, limit a zbývající kofein jsou rozložené
 přes celý indikátor. Po překročení limitu se káva přebarví do výstražných vínových
 tónů a po novém zápisu hladina krátce pulzne. Při `prefers-reduced-motion` zůstávají
-vlny, bubliny i přechody statické.
+vlna, bubliny i přechody statické.
 
 ## Loading screen
 
