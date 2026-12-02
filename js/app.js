@@ -178,6 +178,8 @@
     homeRemaining: $("#homeRemaining"),
     homeCups: $("#homeCups"),
     hero: $("#caffeineHero"),
+    heroWave: $(".hero__wave"),
+    wavePath: $(".hero__wave path"),
     shell: $("#app"),
     brewDrops: $("#brewDrops"),
     weekMg: $("#weekMg"),
@@ -198,6 +200,17 @@
     coffeeGrid: $("#coffeeGrid"),
     coffees: $$(".coffee"),
     toast: $("#toast"),
+  };
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const wave = {
+    time: 0,
+    width: 1,
+    height: 72,
+    ratio: 0,
+    amplitude: 1.18,
+    frame: null,
+    lastFrame: 0,
   };
 
   /* ---------- Datum a čísla ---------- */
@@ -293,9 +306,9 @@
     const pct = Math.round(ratio * 100);
 
     const level = Math.min(100, Math.max(0, ratio * 100));
+    wave.ratio = Math.min(1, Math.max(0, ratio));
 
     els.hero.style.setProperty("--coffee-level", `${level}%`);
-    els.hero.style.setProperty("--coffee-ratio", String(Math.min(1, Math.max(0, ratio))));
     els.hero.dataset.over = String(mg > state.limit);
     els.brewDrops.dataset.over = els.hero.dataset.over;
     els.hero.dataset.empty = String(mg === 0);
@@ -333,6 +346,113 @@
     const surfaceY = heroRect.top - shellRect.top + heroRect.height * (1 - level / 100);
 
     els.brewDrops.style.setProperty("--brew-surface-y", `${Math.max(0, surfaceY).toFixed(1)}px`);
+  }
+
+  function syncWaveSize() {
+    if (!els.heroWave) return;
+
+    const rect = els.heroWave.getBoundingClientRect();
+    wave.width = Math.max(1, rect.width);
+    wave.height = Math.max(1, rect.height);
+    renderWave();
+  }
+
+  function waveTarget() {
+    const ratio = Math.min(1, Math.max(0, wave.ratio));
+    const fillEnergy = 1.18 - ratio * 0.22;
+    const overEnergy = els.hero.dataset.over === "true" ? 1.1 : 1;
+    const brewEnergy = els.hero.classList.contains("is-brewing") ? 1.18 : 1;
+    return fillEnergy * overEnergy * brewEnergy;
+  }
+
+  function renderWave() {
+    if (!els.wavePath || wave.width <= 1) return;
+
+    if (reducedMotion.matches && !wave.frame) {
+      wave.time = 1.65;
+      wave.amplitude = waveTarget() * 0.72;
+    }
+
+    const edge = 6;
+    const totalWidth = wave.width + edge * 2;
+    const segments = Math.max(20, Math.min(32, Math.round(wave.width / 17)));
+    const step = totalWidth / segments;
+    const baseAmplitude = Math.min(10, Math.max(5, wave.width * 0.021));
+    const amplitude = baseAmplitude * wave.amplitude;
+    const center = wave.height / 2;
+    const time = wave.time;
+    const points = [];
+
+    for (let i = 0; i <= segments; i += 1) {
+      const x = -edge + i * step;
+      const phase = (x / wave.width) * Math.PI * 2;
+      const y =
+        center +
+        amplitude *
+          (Math.sin(phase * 0.73 + time * 0.27) * 0.6 +
+            Math.sin(phase * 1.51 - time * 0.39) * 0.29 +
+            Math.sin(phase * 2.63 + time * 0.57) * 0.11);
+
+      points.push([x, y]);
+    }
+
+    const rounded = (value) => Math.round(value * 100) / 100;
+    let d = `M${rounded(points[0][0])},${rounded(points[0][1])}`;
+
+    for (let i = 0; i < points.length - 1; i += 1) {
+      const previous = points[i - 1] || points[i];
+      const start = points[i];
+      const end = points[i + 1];
+      const next = points[i + 2] || end;
+
+      d += `C${rounded(start[0] + (end[0] - previous[0]) / 6)},${rounded(
+        start[1] + (end[1] - previous[1]) / 6
+      )} ${rounded(end[0] - (next[0] - start[0]) / 6)},${rounded(
+        end[1] - (next[1] - start[1]) / 6
+      )} ${rounded(end[0])},${rounded(end[1])}`;
+    }
+
+    const bottom = rounded(wave.height);
+    d += `L${rounded(points.at(-1)[0])},${bottom} L${rounded(points[0][0])},${bottom} Z`;
+    els.wavePath.setAttribute("d", d);
+  }
+
+  function animateWave(timestamp) {
+    if (!wave.frame) return;
+
+    const delta = wave.lastFrame ? Math.min(80, timestamp - wave.lastFrame) / 1000 : 0;
+    wave.lastFrame = timestamp;
+    wave.time += delta;
+
+    const target = waveTarget();
+    wave.amplitude += (target - wave.amplitude) * Math.min(1, delta * 2.4);
+    renderWave();
+
+    wave.frame = window.requestAnimationFrame(animateWave);
+  }
+
+  function startWave() {
+    syncWaveSize();
+
+    if (!els.wavePath || reducedMotion.matches || state.screen !== "home" || document.hidden) {
+      stopWave();
+      renderWave();
+      return;
+    }
+
+    if (wave.frame) return;
+
+    wave.lastFrame = 0;
+    wave.amplitude = waveTarget();
+    wave.frame = window.requestAnimationFrame(animateWave);
+  }
+
+  function stopWave() {
+    if (!wave.frame) return;
+
+    window.cancelAnimationFrame(wave.frame);
+    wave.frame = null;
+    wave.lastFrame = 0;
   }
 
   function renderHistory() {
@@ -484,6 +604,7 @@
     });
 
     render();
+    startWave();
   }
 
   /* ---------- Bottom sheet ---------- */
@@ -673,7 +794,15 @@
   document.addEventListener("click", handleClick);
   document.addEventListener("keydown", handleKeydown);
 
-  window.addEventListener("resize", syncBrewSurface, { passive: true });
+  window.addEventListener(
+    "resize",
+    () => {
+      syncBrewSurface();
+      syncWaveSize();
+    },
+    { passive: true }
+  );
+
   window.addEventListener("load", syncBrewSurface, { once: true });
 
   if (document.fonts?.ready) {
@@ -681,7 +810,21 @@
   }
 
   if ("ResizeObserver" in window) {
-    new ResizeObserver(() => syncBrewSurface()).observe(els.hero);
+    const layoutObserver = new ResizeObserver(() => {
+      syncBrewSurface();
+      syncWaveSize();
+    });
+
+    layoutObserver.observe(els.hero);
+    if (els.heroWave) layoutObserver.observe(els.heroWave);
+  }
+
+  document.addEventListener("visibilitychange", startWave);
+
+  if (reducedMotion.addEventListener) {
+    reducedMotion.addEventListener("change", startWave);
+  } else {
+    reducedMotion.addListener(startWave);
   }
 
   window.addEventListener("storage", (event) => {
@@ -698,6 +841,7 @@
   els.heroDate.textContent = formatHeroDate();
   selectCoffee(els.coffees[0]);
   render();
+  startWave();
 
   // Malý úklid po animaci stránky
   window.setTimeout(() => {

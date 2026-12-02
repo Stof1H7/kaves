@@ -298,8 +298,6 @@ p {
 
 .hero {
   --coffee-level: 0%;
-  --coffee-ratio: 0;
-  --wave-boost: 1;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -354,28 +352,18 @@ p {
   opacity: 0;
 }
 
-.hero__liquid::after {
-  content: "";
+.hero__wave {
   position: absolute;
-  left: -50%;
-  top: -27px;
-  width: 200%;
-  height: 48px;
-  background: var(--coffee-wave);
+  top: -36px;
+  left: 0;
+  width: 100%;
+  height: 72px;
+  overflow: visible;
   pointer-events: none;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 48'%3E%3Cpath d='M0 24C40 34 60 36 90 36C120 36 140 34 180 24C220 14 240 12 270 12C300 12 320 14 360 24V48H0Z' fill='black'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 48'%3E%3Cpath d='M0 24C40 34 60 36 90 36C120 36 140 34 180 24C220 14 240 12 270 12C300 12 320 14 360 24V48H0Z' fill='black'/%3E%3C/svg%3E");
-  -webkit-mask-repeat: repeat-x;
-  mask-repeat: repeat-x;
-  -webkit-mask-size: 360px 48px;
-  mask-size: 360px 48px;
-  transform-origin: 50% 100%;
-  scale: 1 calc((1.18 - var(--coffee-ratio) * 0.22) * var(--wave-boost));
-  transition: scale 0.9s var(--ease-out);
-  animation:
-    coffee-wave 18s linear infinite,
-    coffee-bob 7.5s ease-in-out infinite;
-  will-change: transform, translate;
+}
+
+.hero__wave path {
+  fill: var(--coffee-wave);
 }
 
 .hero__bubble {
@@ -429,10 +417,6 @@ p {
 }
 
 /* ---------- Kapky z okraje displeje při zápisu ---------- */
-
-.hero.is-brewing {
-  --wave-boost: 1.18;
-}
 
 .brew-drops {
   --brew-surface-y: 0px;
@@ -489,7 +473,6 @@ p {
   --coffee-mid: #612237;
   --coffee-deep: #3d1226;
   --coffee-dark: #220916;
-  --wave-boost: 1.1;
 }
 
 .hero.is-sipping .hero__coffee {
@@ -2478,25 +2461,6 @@ p {
     opacity: 0;
     top: 100%;
     transform: translate(-50%, -50%);
-  }
-}
-
-@keyframes coffee-wave {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-360px, 0, 0);
-  }
-}
-
-@keyframes coffee-bob {
-  0%,
-  100% {
-    translate: 5px -4px;
-  }
-  50% {
-    translate: -5px 4px;
   }
 }
 
