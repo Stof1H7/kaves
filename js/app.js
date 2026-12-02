@@ -297,6 +297,7 @@
     els.hero.style.setProperty("--coffee-level", `${level}%`);
     els.hero.style.setProperty("--coffee-ratio", String(Math.min(1, Math.max(0, ratio))));
     els.hero.dataset.over = String(mg > state.limit);
+    els.brewDrops.dataset.over = els.hero.dataset.over;
     els.hero.dataset.empty = String(mg === 0);
     els.homeMg.textContent = String(mg);
     els.homeLimit.textContent = String(state.limit);

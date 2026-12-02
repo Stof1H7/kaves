@@ -65,13 +65,14 @@ klasické zaoblení).
 ## Kávová hladina
 
 Celé pozadí horního sektoru se plní kávou podle poměru dnešního kofeinu k nastavenému
-limitu. Hladina se plynule zvedá a na povrchu se vlní jediná vlna s proměnlivým
-rytmem: při nižší hladině je výraznější, u plné hladiny se zklidní a během zápisu
-se na chvíli rozvlní. Uvnitř stoupají jemné bubliny. Aktuální množství, limit
-a zbývající kofein jsou rozložené přes celý indikátor. Po překročení limitu se káva
-přebarví do výstražných vínových tónů. Po zápisu padají z horního okraje displeje
-větší kapky přímo na hladinu, bez jakéhokoli dalšího objektu. Při
-`prefers-reduced-motion` zůstává vlna, kapky i přechody statické.
+limitu. Hladina se plynule zvedá a na povrchu se vlní jediná vlna. Její vodorovný
+posun je hladce smyčkový a nezávislé pomalé houpání jí dodává tekutý pohyb; amplituda
+se přizpůsobuje naplnění a během zápisu se na chvíli zvýrazní. Uvnitř stoupají jemné
+bubliny. Aktuální množství, limit a zbývající kofein jsou rozložené přes celý
+indikátor. Po překročení limitu se káva přebarví do výstražných vínových tónů.
+Po zápisu padají ze středového bodu horního okraje tři větší kapky bez lesku, ve
+stejné barvě, jakou má povrch kávy. Při `prefers-reduced-motion` zůstává vlna, kapky
+i přechody statické.
 
 ## Loading screen
 
