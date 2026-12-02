@@ -142,7 +142,7 @@
         }
       </style>
     </noscript>
-    <link rel="stylesheet" href="css/styles.css?v=21" />
+    <link rel="stylesheet" href="css/styles.css?v=22" />
   </head>
   <body>
     <!-- Ikony -->
@@ -351,18 +351,6 @@
                   <span class="hero__bubble hero__bubble--4"></span>
                   <span class="hero__bubble hero__bubble--5"></span>
                 </div>
-              </div>
-              <div class="hero__brew" aria-hidden="true">
-                <span class="hero__brew-head"></span>
-                <span class="hero__brew-stream hero__brew-stream--left">
-                  <span class="hero__drop"></span>
-                  <span class="hero__drop hero__drop--late"></span>
-                </span>
-                <span class="hero__brew-stream hero__brew-stream--right">
-                  <span class="hero__drop hero__drop--offset"></span>
-                  <span class="hero__drop hero__drop--late"></span>
-                </span>
-                <span class="hero__brew-splash"></span>
               </div>
               <div class="hero__glow" aria-hidden="true"></div>
               <div class="hero__sheen" aria-hidden="true"></div>
@@ -613,6 +601,23 @@
           </section>
         </main>
 
+        <!-- ============ KAPKY Z RÁMEČKU ============ -->
+        <div class="brew-drops" id="brewDrops" aria-hidden="true">
+          <span class="brew-stream brew-stream--left">
+            <span class="brew-drop"></span>
+            <span class="brew-drop brew-drop--late"></span>
+          </span>
+          <span class="brew-stream brew-stream--center">
+            <span class="brew-drop brew-drop--early"></span>
+            <span class="brew-drop brew-drop--offset"></span>
+          </span>
+          <span class="brew-stream brew-stream--right">
+            <span class="brew-drop brew-drop--offset"></span>
+            <span class="brew-drop brew-drop--late"></span>
+          </span>
+          <span class="brew-splash"></span>
+        </div>
+
         <!-- ============ SPODNÍ MENU ============ -->
         <nav class="tabbar" aria-label="Hlavní navigace">
           <button class="tab is-active" type="button" data-screen-target="home" aria-selected="true">
@@ -700,6 +705,6 @@
         });
       })();
     </script>
-    <script src="js/app.js?v=21" defer></script>
+    <script src="js/app.js?v=22" defer></script>
   </body>
 </html>

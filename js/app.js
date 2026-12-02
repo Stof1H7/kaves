@@ -178,6 +178,8 @@
     homeRemaining: $("#homeRemaining"),
     homeCups: $("#homeCups"),
     hero: $("#caffeineHero"),
+    shell: $("#app"),
+    brewDrops: $("#brewDrops"),
     weekMg: $("#weekMg"),
     weekCups: $("#weekCups"),
     weekAvg: $("#weekAvg"),
@@ -293,6 +295,7 @@
     const level = Math.min(100, Math.max(0, ratio * 100));
 
     els.hero.style.setProperty("--coffee-level", `${level}%`);
+    els.hero.style.setProperty("--coffee-ratio", String(Math.min(1, Math.max(0, ratio))));
     els.hero.dataset.over = String(mg > state.limit);
     els.hero.dataset.empty = String(mg === 0);
     els.homeMg.textContent = String(mg);
@@ -313,6 +316,22 @@
       "aria-valuetext",
       `${mg} z ${state.limit} miligramů kofeinu, ${cups} ${pluralCups(cups)}, ${pct} % limitu`
     );
+
+    syncBrewSurface();
+  }
+
+  function syncBrewSurface() {
+    if (!els.shell || !els.hero || !els.brewDrops) return;
+
+    const shellRect = els.shell.getBoundingClientRect();
+    const heroRect = els.hero.getBoundingClientRect();
+    const level = Math.min(
+      100,
+      Math.max(0, parseFloat(els.hero.style.getPropertyValue("--coffee-level")) || 0)
+    );
+    const surfaceY = heroRect.top - shellRect.top + heroRect.height * (1 - level / 100);
+
+    els.brewDrops.style.setProperty("--brew-surface-y", `${Math.max(0, surfaceY).toFixed(1)}px`);
   }
 
   function renderHistory() {
@@ -525,8 +544,10 @@
 
   function pulseHero() {
     els.hero.classList.remove("is-sipping", "is-brewing");
+    els.brewDrops.classList.remove("is-brewing");
     void els.hero.offsetWidth;
     els.hero.classList.add("is-sipping", "is-brewing");
+    els.brewDrops.classList.add("is-brewing");
 
     window.clearTimeout(pulseHero.timer);
     window.clearTimeout(pulseHero.brewTimer);
@@ -535,7 +556,8 @@
     }, 900);
     pulseHero.brewTimer = window.setTimeout(() => {
       els.hero.classList.remove("is-brewing");
-    }, 1900);
+      els.brewDrops.classList.remove("is-brewing");
+    }, 2300);
   }
 
   function showToast(message) {
@@ -649,6 +671,17 @@
 
   document.addEventListener("click", handleClick);
   document.addEventListener("keydown", handleKeydown);
+
+  window.addEventListener("resize", syncBrewSurface, { passive: true });
+  window.addEventListener("load", syncBrewSurface, { once: true });
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(syncBrewSurface);
+  }
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => syncBrewSurface()).observe(els.hero);
+  }
 
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE.theme) return;
