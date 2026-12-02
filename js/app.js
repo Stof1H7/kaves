@@ -620,7 +620,7 @@
       event.preventDefault();
       const nextTheme = state.theme === "dark" ? "light" : "dark";
       applyTheme(nextTheme, { animate: true });
-      $(`[data-set-theme="${state.theme}"]`)?.focus();
+      $(`[data-set-theme="${nextTheme}"]`)?.focus();
       return;
     }
 
