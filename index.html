@@ -142,7 +142,7 @@
         }
       </style>
     </noscript>
-    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/styles.css?v=18" />
   </head>
   <body>
     <!-- Ikony -->
@@ -332,7 +332,26 @@
             data-screen="home"
             aria-label="Dnes"
           >
-            <section class="hero">
+            <section
+              class="hero"
+              id="caffeineHero"
+              role="progressbar"
+              aria-label="Denní hladina kofeinu"
+              aria-valuemin="0"
+              aria-valuemax="400"
+              aria-valuenow="0"
+              data-empty="true"
+              data-over="false"
+            >
+              <div class="hero__coffee" aria-hidden="true">
+                <div class="hero__liquid">
+                  <span class="hero__bubble hero__bubble--1"></span>
+                  <span class="hero__bubble hero__bubble--2"></span>
+                  <span class="hero__bubble hero__bubble--3"></span>
+                  <span class="hero__bubble hero__bubble--4"></span>
+                  <span class="hero__bubble hero__bubble--5"></span>
+                </div>
+              </div>
               <div class="hero__glow" aria-hidden="true"></div>
               <div class="hero__sheen" aria-hidden="true"></div>
               <div class="hero__grain" aria-hidden="true"></div>
@@ -353,84 +372,17 @@
                 </span>
               </header>
 
-              <div class="gauge-zone">
-                <div
-                  class="gauge"
-                  id="caffeineDial"
-                  role="progressbar"
-                  aria-label="Denní hladina kofeinu"
-                  aria-valuemin="0"
-                  aria-valuemax="400"
-                  aria-valuenow="0"
-                >
-                  <svg class="tube" viewBox="0 0 200 80" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="tubeCoffee" x1="0" y1="0" x2="1" y2="0">
-                        <stop class="tube__coffee-top" offset="0%" />
-                        <stop class="tube__coffee-mid" offset="48%" />
-                        <stop class="tube__coffee-bottom" offset="100%" />
-                      </linearGradient>
-                      <linearGradient id="tubeGlass" x1="0" y1="0" x2="0" y2="1">
-                        <stop class="tube__glass-edge" offset="0%" />
-                        <stop class="tube__glass-mid" offset="42%" />
-                        <stop class="tube__glass-edge" offset="100%" />
-                      </linearGradient>
-                      <clipPath id="tubeClip">
-                        <rect x="16" y="22" width="168" height="36" rx="18" />
-                      </clipPath>
-                    </defs>
-
-                    <ellipse class="tube__shadow" cx="100" cy="70" rx="88" ry="4" />
-
-                    <g class="tube__steam">
-                      <path d="M184 16c-4 -5 4 -9 0 -14" />
-                      <path d="M192 16c4 -5 -4 -9 0 -14" />
-                    </g>
-
-                    <rect class="tube__glass" x="8" y="18" width="184" height="44" rx="22" fill="url(#tubeGlass)" />
-
-                    <g clip-path="url(#tubeClip)">
-                      <g class="tube__level">
-                        <g class="tube__liquid">
-                          <rect x="16" y="22" width="168" height="36" fill="url(#tubeCoffee)" />
-                          <path class="tube__wave" d="M184 22q6 9 0 18t0 18" />
-                          <ellipse class="tube__foam" cx="184" cy="40" rx="2.6" ry="16" />
-                          <circle class="tube__bubble tube__bubble--1" cx="58" cy="40" r="2.4" />
-                          <circle class="tube__bubble tube__bubble--2" cx="100" cy="34" r="1.8" />
-                          <circle class="tube__bubble tube__bubble--3" cx="142" cy="46" r="1.4" />
-                          <circle class="tube__bubble tube__bubble--4" cx="82" cy="40" r="2" />
-                        </g>
-                      </g>
-                    </g>
-
-                    <path class="tube__shine" d="M20 24h160" />
-                    <path class="tube__shine tube__shine--thin" d="M24 54h152" />
-
-                    <g class="tube__ticks">
-                      <path d="M58 60v6" />
-                      <path d="M100 60v6" />
-                      <path d="M142 60v6" />
-                      <path d="M184 60v6" />
-                      <text class="tube__tick-label" id="tickFull" x="58" y="75">100</text>
-                      <text class="tube__tick-label" id="tickThreeQuarter" x="100" y="75">200</text>
-                      <text class="tube__tick-label" id="tickHalf" x="142" y="75">300</text>
-                      <text class="tube__tick-label" id="tickQuarter" x="184" y="75">400</text>
-                    </g>
-
-                    <circle class="tube__rim" cx="10" cy="40" r="10" />
-                    <circle class="tube__rim" cx="190" cy="40" r="10" />
-                    <path class="tube__rim-line" d="M10 30v20" />
-                    <path class="tube__rim-line" d="M190 30v20" />
-                  </svg>
-
-                </div>
-              </div>
-
               <div class="hero__stats">
                 <p class="metric-label">Kofein dnes</p>
                 <p class="metric">
-                  <span class="metric__value" id="homeMg">0</span>
-                  <span class="metric__limit">/ <span id="homeLimit">400</span> mg</span>
+                  <span class="metric__current">
+                    <span class="metric__value" id="homeMg">0</span>
+                    <span class="metric__unit">mg</span>
+                  </span>
+                  <span class="metric__limit">
+                    <small>Denní limit</small>
+                    <span><span id="homeLimit">400</span> mg</span>
+                  </span>
                 </p>
                 <p class="metric__note" id="homeRemaining">Zbývá 400 mg do denního limitu</p>
               </div>
@@ -736,6 +688,6 @@
         });
       })();
     </script>
-    <script src="js/app.js" defer></script>
+    <script src="js/app.js?v=18" defer></script>
   </body>
 </html>

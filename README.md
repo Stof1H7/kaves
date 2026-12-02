@@ -15,7 +15,7 @@ python3 -m http.server 4173
 
 ```
 index.html            obrazovky Dnes / Historie / Nastavení, bottom sheet, navigace
-css/styles.css        design systém, glass povrchy, animace, responsivita
+css/styles.css        design systém, G2 povrchy, kávová hladina, animace
 js/app.js             stav, localStorage, přepínání obrazovek, zápis kávy
 assets/               logo, ikona, PWA ikony, podklady pro loading screen
 manifest.webmanifest  ikona a chování po přidání na plochu
@@ -50,22 +50,24 @@ V Nastavení je nahoře přepínač **Latte** (světlý) / **Espresso** (tmavý)
 Volba se ukládá do `localStorage` pod klíčem `kaves.theme.v1`, aplikuje se ještě před
 vykreslením stránky (žádný blikající přechod) a mění i `theme-color` prohlížeče.
 Tmavý režim používá hluboké espresso plochy a světlejší vínový akcent, aby zůstal
-kontrast textu, grafů i tlačítek. Horní hero karta má v Espressu vlastní světlejší
-mocha gradient, výraznější růžovou zář a zvýrazněný panel s denním počítadlem kofeinu.
+kontrast textu, grafů i tlačítek. Horní sektor má v Espressu vlastní mocha gradient
+a světlejší odstíny kávy. Povrchy napříč aplikací používají jednotné světlo, hloubku
+a plynulé G2/squircle rohy (v nepodporovaných prohlížečích klasické zaoblení).
 
 ## Rozvržení hlavní obrazovky
 
-- horních **75 %**: hero karta s logem, skleněná zkumavka s kávou a dnešní mg
+- horních **75 %**: celoplošný kávový indikátor s logem, datem a denními metrikami
 - spodních **25 %**: nadpis „Rychlý zápis“, counter káv a dvě tlačítka vedle sebe — „Přidat kávu“ vlevo (75 %) a „Historie“ vpravo (25 %)
 - spodní plovoucí tab bar: Dnes / Historie / Nastavení
 
-## Zkumavka s kofeinem
+## Kávová hladina
 
-V horním sektoru je skleněná zkumavka, která se plní kávou podle poměru dnešního
-kofeinu k nastavenému limitu. Hladina se plynule posouvá, na povrchu se vlní pěna,
-uvnitř stoupají bubliny a na skle jsou odstupnice v mg. Po překročení limitu
-zkumavka zrudne a nad hrdlem se objeví pára. Po zápisu kávy hladina krátce
-cinkne. Při `prefers-reduced-motion` zůstává zkumavka statická.
+Celé pozadí horního sektoru se plní kávou podle poměru dnešního kofeinu k nastavenému
+limitu. Hladina se plynule zvedá, na povrchu se překrývají dvě animované vlny a uvnitř
+stoupají jemné bubliny. Aktuální množství, limit a zbývající kofein jsou rozložené
+přes celý indikátor. Po překročení limitu se káva přebarví do výstražných vínových
+tónů a po novém zápisu hladina krátce pulzne. Při `prefers-reduced-motion` zůstávají
+vlny, bubliny i přechody statické.
 
 ## Loading screen
 
@@ -84,4 +86,4 @@ zobrazí jen statická ikona.
 
 ## Další krok
 
-Ladění detailů zkumavky a grafů, potom backend a synchronizace.
+Ladění detailů grafů, potom backend a synchronizace.

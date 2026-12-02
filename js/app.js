@@ -163,13 +163,7 @@
     homeLimit: $("#homeLimit"),
     homeRemaining: $("#homeRemaining"),
     homeCups: $("#homeCups"),
-    gauge: $("#caffeineDial"),
-    ticks: [
-      $("#tickFull"),
-      $("#tickThreeQuarter"),
-      $("#tickHalf"),
-      $("#tickQuarter"),
-    ],
+    hero: $("#caffeineHero"),
     weekMg: $("#weekMg"),
     weekCups: $("#weekCups"),
     weekAvg: $("#weekAvg"),
@@ -282,8 +276,11 @@
     const ratio = mg / Math.max(state.limit, 1);
     const pct = Math.round(ratio * 100);
 
-    els.gauge.style.setProperty("--fill-offset", `${-Math.max(0, 1 - ratio) * 168}px`);
-    els.gauge.dataset.over = String(mg > state.limit);
+    const level = Math.min(100, Math.max(0, ratio * 100));
+
+    els.hero.style.setProperty("--coffee-level", `${level}%`);
+    els.hero.dataset.over = String(mg > state.limit);
+    els.hero.dataset.empty = String(mg === 0);
     els.homeMg.textContent = String(mg);
     els.homeLimit.textContent = String(state.limit);
     els.homeCups.textContent = `${cups} ${pluralCups(cups)}`;
@@ -296,17 +293,12 @@
       els.homeRemaining.textContent = `O ${Math.abs(remaining)} mg nad denním limitem`;
     }
 
-    els.gauge.setAttribute("aria-valuemax", String(state.limit));
-    els.gauge.setAttribute("aria-valuenow", String(mg));
-    els.gauge.setAttribute(
+    els.hero.setAttribute("aria-valuemax", String(state.limit));
+    els.hero.setAttribute("aria-valuenow", String(Math.min(mg, state.limit)));
+    els.hero.setAttribute(
       "aria-valuetext",
       `${mg} z ${state.limit} miligramů kofeinu, ${cups} ${pluralCups(cups)}, ${pct} % limitu`
     );
-
-    const marks = [1, 0.75, 0.5, 0.25].map((part) => Math.round(state.limit * part));
-    els.ticks.forEach((tick, index) => {
-      if (tick) tick.textContent = String(marks[index]);
-    });
   }
 
   function renderHistory() {
@@ -426,7 +418,7 @@
     els.reminders.checked = state.prefs.reminders;
   }
 
-  /* ---------- Ring ---------- */
+  /* ---------- Metainfo bottom sheetu ---------- */
 
   function renderSheetMeta() {
     const selected = state.selected || COFFEES[0];
@@ -513,17 +505,17 @@
 
     closeSheet();
     render();
-    pulseGauge();
+    pulseHero();
     showToast(`${entry.name} zapsáno · ${entry.mg} mg`);
   }
 
-  function pulseGauge() {
-    els.gauge.classList.remove("is-sipping");
-    void els.gauge.offsetWidth;
-    els.gauge.classList.add("is-sipping");
-    window.clearTimeout(pulseGauge.timer);
-    pulseGauge.timer = window.setTimeout(() => {
-      els.gauge.classList.remove("is-sipping");
+  function pulseHero() {
+    els.hero.classList.remove("is-sipping");
+    void els.hero.offsetWidth;
+    els.hero.classList.add("is-sipping");
+    window.clearTimeout(pulseHero.timer);
+    pulseHero.timer = window.setTimeout(() => {
+      els.hero.classList.remove("is-sipping");
     }, 900);
   }
 
