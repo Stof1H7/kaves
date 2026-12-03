@@ -2166,22 +2166,12 @@ p {
   background: radial-gradient(circle, rgba(224, 112, 155, 0.32), transparent 64%);
 }
 
+/* ---------- Ukazatel kofeinu ---------- */
 
-:root[data-theme="dark"] .metric-label {
-  color: rgba(241, 226, 209, 0.64);
-}
-
-:root[data-theme="dark"] .metric__value {
-  text-shadow: 0 4px 24px rgba(224, 112, 155, 0.34);
-}
-
-:root[data-theme="dark"] .metric__limit {
-  color: rgba(241, 226, 209, 0.68);
-}
-
-:root[data-theme="dark"] .metric__note {
-  color: rgba(241, 226, 209, 0.8);
-}
+/* Záměrně bez tmavého overridu: číslo, jednotka, limit i poznámka drží stejné
+   vícevrstvé stíny a plné barvy jako ve světlém režimu. Dřív tmavý režim
+   nahrazoval stín čísla jediným růžovým svitem a ostatní texty ztmavoval,
+   takže celý ukazatel vypadal ploše. */
 
 :root[data-theme="dark"] .actions {
   background: linear-gradient(
