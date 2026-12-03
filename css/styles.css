@@ -1869,6 +1869,7 @@ p {
 }
 
 .coffee {
+  position: relative;
   display: grid;
   grid-template-columns: 38px 1fr;
   grid-template-rows: auto auto;
@@ -1925,11 +1926,15 @@ p {
 }
 
 .coffee__name {
-  font-size: 12px;
+  display: -webkit-box;
+  font-size: 11.5px;
   font-weight: 650;
   letter-spacing: -0.01em;
-  white-space: nowrap;
+  line-height: 1.2;
+  white-space: normal;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   text-overflow: ellipsis;
 }
 
@@ -1937,6 +1942,220 @@ p {
   font-size: 10px;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Karta, která se rozbaluje na výběr dávky nebo značky. */
+.coffee__more {
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  display: inline-flex;
+  color: var(--ink-faint);
+  transform: rotate(90deg);
+  opacity: 0.7;
+  transition: transform 0.2s var(--ease-out), opacity 0.2s;
+}
+
+.coffee:hover .coffee__more {
+  opacity: 1;
+  transform: rotate(90deg) translateY(1px);
+}
+
+.coffee--energy {
+  border-color: rgba(129, 11, 56, 0.24);
+  background:
+    radial-gradient(110% 130% at 100% 0%, rgba(129, 11, 56, 0.1), transparent 60%),
+    rgba(255, 255, 255, 0.45);
+}
+
+.coffee--energy .coffee__art {
+  color: var(--cream);
+  background: linear-gradient(150deg, #981245, #541a1a);
+}
+
+.coffee-hint {
+  margin: 10px 2px 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--ink-faint);
+}
+
+/* ---------- Výběr dávky / značky ---------- */
+
+.drink-view[hidden] {
+  display: none;
+}
+
+.drink-view {
+  animation: drink-view-in 0.24s var(--ease-out) both;
+}
+
+@keyframes drink-view-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+.variant-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 2px;
+}
+
+.variant-back {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 4px 12px -6px rgba(84, 26, 26, 0.35);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, color 0.2s;
+}
+
+.variant-back:hover {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--wine);
+}
+
+.variant-back:active {
+  transform: scale(0.92);
+}
+
+.variant-back .icon {
+  width: 16px;
+  height: 16px;
+  transform: rotate(180deg);
+}
+
+.variant-title {
+  min-width: 0;
+}
+
+.variant-title .eyebrow {
+  margin-bottom: 1px;
+}
+
+.variant-title h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--heading);
+}
+
+.variant-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.drink-variant {
+  display: grid;
+  grid-template-columns: 38px 1fr 22px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.42);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.22s, background 0.22s, transform 0.2s var(--ease-spring),
+    box-shadow 0.22s;
+}
+
+.drink-variant:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.drink-variant:active {
+  transform: scale(0.985);
+}
+
+.drink-variant.is-selected {
+  border-color: rgba(129, 11, 56, 0.42);
+  background:
+    radial-gradient(100% 120% at 100% 0%, rgba(129, 11, 56, 0.13), transparent 60%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.7), rgba(220, 195, 170, 0.45));
+  box-shadow:
+    0 8px 18px -12px rgba(84, 26, 26, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.drink-variant__art {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--wine);
+  background: linear-gradient(150deg, rgba(129, 11, 56, 0.1), rgba(220, 195, 170, 0.3));
+  transition: background 0.22s, color 0.22s;
+}
+
+.drink-variant__art .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.drink-variant.is-selected .drink-variant__art {
+  color: var(--cream);
+  background: linear-gradient(150deg, #8b1240, #541a1a);
+}
+
+.drink-variant__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.drink-variant__text strong {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drink-variant__text small {
+  font-size: 10px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.drink-variant__check {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(84, 26, 26, 0.18);
+  border-radius: 50%;
+  color: transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.drink-variant.is-selected .drink-variant__check {
+  border-color: transparent;
+  color: var(--cream);
+  background: var(--wine);
+}
+
+.drink-variant__check .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.6;
 }
 
 .sheet__meta {
@@ -2427,6 +2646,63 @@ p {
   background: linear-gradient(150deg, #c94a7c, #8b1240);
 }
 
+:root[data-theme="dark"] .coffee--energy {
+  border-color: rgba(224, 112, 155, 0.24);
+  background:
+    radial-gradient(110% 130% at 100% 0%, rgba(224, 112, 155, 0.14), transparent 60%),
+    rgba(241, 226, 209, 0.05);
+}
+
+:root[data-theme="dark"] .coffee--energy .coffee__art {
+  color: var(--cream);
+  background: linear-gradient(150deg, #c94a7c, #8b1240);
+}
+
+:root[data-theme="dark"] .coffee__more {
+  color: rgba(241, 226, 209, 0.5);
+}
+
+:root[data-theme="dark"] .variant-back {
+  border-color: rgba(241, 226, 209, 0.12);
+  background: rgba(241, 226, 209, 0.07);
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .variant-back:hover {
+  background: rgba(241, 226, 209, 0.14);
+}
+
+:root[data-theme="dark"] .drink-variant {
+  border-color: rgba(241, 226, 209, 0.1);
+  background: rgba(241, 226, 209, 0.05);
+}
+
+:root[data-theme="dark"] .drink-variant:hover {
+  background: rgba(241, 226, 209, 0.09);
+}
+
+:root[data-theme="dark"] .drink-variant.is-selected {
+  border-color: rgba(224, 112, 155, 0.45);
+  background:
+    radial-gradient(100% 120% at 100% 0%, rgba(224, 112, 155, 0.2), transparent 60%),
+    linear-gradient(150deg, rgba(241, 226, 209, 0.1), rgba(84, 26, 26, 0.4));
+  box-shadow:
+    0 8px 18px -12px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="dark"] .drink-variant__art {
+  background: linear-gradient(150deg, rgba(224, 112, 155, 0.24), rgba(220, 195, 170, 0.1));
+}
+
+:root[data-theme="dark"] .drink-variant.is-selected .drink-variant__art {
+  background: linear-gradient(150deg, #c94a7c, #8b1240);
+}
+
+:root[data-theme="dark"] .drink-variant__check {
+  border-color: rgba(241, 226, 209, 0.18);
+}
+
 :root[data-theme="dark"] .sheet__meta {
   border-top-color: rgba(241, 226, 209, 0.1);
   border-bottom-color: rgba(241, 226, 209, 0.1);
@@ -2618,6 +2894,50 @@ p {
     padding: 15px 15px 17px;
   }
 
+  /* Na úzkých telefonech se do dvou sloupců nevejdou dlouhé názvy. Karta
+     proto zmenší ikonu i písmo a název se zalomí na dva řádky. */
+  .coffee {
+    grid-template-columns: 32px 1fr;
+    gap: 0 7px;
+    padding: 9px;
+  }
+
+  .coffee__art {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+  }
+
+  .coffee__art .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .coffee__name {
+    display: -webkit-box;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .coffee__mg {
+    font-size: 9px;
+  }
+
+  .drink-variant {
+    grid-template-columns: 34px 1fr 20px;
+    gap: 9px;
+    padding: 8px 10px;
+  }
+
+  .drink-variant__art {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+
   .date-pill {
     font-size: 10px;
     padding: 6px 9px;
@@ -2643,21 +2963,6 @@ p {
 
   .btn-add__text strong {
     font-size: 15px;
-  }
-
-  .coffee {
-    padding: 9px;
-    grid-template-columns: 32px 1fr;
-    gap: 0 7px;
-  }
-
-  .coffee__art {
-    width: 32px;
-    height: 32px;
-  }
-
-  .coffee__name {
-    font-size: 11px;
   }
 
   .stat-card__value {

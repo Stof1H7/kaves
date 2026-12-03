@@ -84,6 +84,35 @@ vždy o třetinu přírůstku, když kapka dopadne. Každý dopad hladinu v mís
 a rozešle od něj krátký rozruch. Při `prefers-reduced-motion` se vlna vykreslí jen
 v klidné statické poloze a kapky se nepřehrávají.
 
+## Výběr nápoje
+
+Bottom sheet „Co si dáš?“ nabízí mřížku nápojů. Každá karta má vlastní ikonu
+sklenice a standardní dávku kofeinu; karty s více možnostmi se rozbalí na druhý
+krok s tlačítkem zpět. Většina káv jde zapsat jednoduše i dvojitě (doppio),
+energy drink se rozbaluje na čtyři značky. Vybraná varianta se propíše do
+přehledu „Po zápisu zbývá“ a teprve tlačítkem „Zapsat nápoj“ se uloží do
+historie.
+
+| Nápoj | Varianty (mg) |
+| --- | --- |
+| Ristretto | 45 / 90 |
+| Espresso | 63 / Doppio 126 |
+| Lungo | 80 / 160 |
+| Doppio | 126 |
+| Americano | 63 / 126 |
+| Cappuccino | 63 / 126 |
+| Macchiato | 63 / 126 |
+| Latte macchiato | 63 / 126 |
+| Latte | 63 / 126 |
+| Flat white | 130 |
+| Filtr | 120 / 240 |
+| Energy drink | Red Bull 80, Monster 160, Semtex 160, Big Shock 160 |
+
+Hodnoty vycházejí ze standardních dávek (USDA pro espresso a doppio) a
+z etiket nápojů; energy drinky mají 32 mg/100 ml, Red Bull 80 mg/250 ml.
+Data jsou na jednom místě v poli `DRINKS` v `js/app.js`, takže se mg
+nezdvojují mezi HTML a JS.
+
 ## Loading screen
 
 Při každém otevření aplikace se přehraje intro animace z `Media/Káves – loading screen.html`:

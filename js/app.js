@@ -19,11 +19,117 @@
   const MAX_LIMIT = 800;
   const LIMIT_STEP = 25;
 
-  const COFFEES = [
-    { name: "Espresso", mg: 63 },
-    { name: "Flat white", mg: 130 },
-    { name: "Latte", mg: 150 },
-    { name: "Filtr", mg: 120 },
+  /* ---------- Nápoje ---------- */
+
+  /* Každá karta má jednu nebo víc variant. Většina káv jde udělat jako
+     jednoduchá i dvojitá, energy drink se rozbaluje na čtyři značky.
+     Hodnoty jsou standardní dávky kofeinu (USDA / etikety nápojů). */
+  const DRINKS = [
+    {
+      id: "ristretto",
+      name: "Ristretto",
+      icon: "i-ristretto",
+      variants: [
+        { name: "Ristretto", mg: 45 },
+        { name: "Dvojité ristretto", mg: 90 },
+      ],
+    },
+    {
+      id: "espresso",
+      name: "Espresso",
+      icon: "i-espresso",
+      variants: [
+        { name: "Espresso", mg: 63 },
+        { name: "Doppio", mg: 126 },
+      ],
+    },
+    {
+      id: "lungo",
+      name: "Lungo",
+      icon: "i-lungo",
+      variants: [
+        { name: "Lungo", mg: 80 },
+        { name: "Dvojité lungo", mg: 160 },
+      ],
+    },
+    {
+      id: "doppio",
+      name: "Doppio",
+      icon: "i-doppio",
+      variants: [{ name: "Doppio", mg: 126 }],
+    },
+    {
+      id: "americano",
+      name: "Americano",
+      icon: "i-americano",
+      variants: [
+        { name: "Americano", mg: 63 },
+        { name: "Dvojité americano", mg: 126 },
+      ],
+    },
+    {
+      id: "cappuccino",
+      name: "Cappuccino",
+      icon: "i-cappuccino",
+      variants: [
+        { name: "Cappuccino", mg: 63 },
+        { name: "Dvojité cappuccino", mg: 126 },
+      ],
+    },
+    {
+      id: "macchiato",
+      name: "Macchiato",
+      icon: "i-macchiato",
+      variants: [
+        { name: "Macchiato", mg: 63 },
+        { name: "Dvojité macchiato", mg: 126 },
+      ],
+    },
+    {
+      id: "latte-macchiato",
+      name: "Latte macchiato",
+      icon: "i-latte-macchiato",
+      variants: [
+        { name: "Latte macchiato", mg: 63 },
+        { name: "Dvojité latte macchiato", mg: 126 },
+      ],
+    },
+    {
+      id: "latte",
+      name: "Latte",
+      icon: "i-latte",
+      variants: [
+        { name: "Latte", mg: 63 },
+        { name: "Dvojité latte", mg: 126 },
+      ],
+    },
+    {
+      id: "flat-white",
+      name: "Flat white",
+      icon: "i-flatwhite",
+      variants: [{ name: "Flat white", mg: 130 }],
+    },
+    {
+      id: "filtr",
+      name: "Filtr",
+      icon: "i-filter",
+      variants: [
+        { name: "Filtr", mg: 120 },
+        { name: "Dvojitý filtr", mg: 240 },
+      ],
+    },
+    {
+      id: "energy",
+      name: "Energy drink",
+      icon: "i-energy",
+      kind: "energy",
+      variants: [
+        { name: "Red Bull", mg: 80 },
+        { name: "Monster", mg: 160 },
+        { name: "Semtex", mg: 160 },
+        { name: "Big Shock", mg: 160 },
+      ],
+    },
   ];
 
   const WEEKDAYS = ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"];
@@ -111,7 +217,9 @@
     limit: loadLimit(),
     prefs: loadPrefs(),
     theme: loadTheme(),
-    selected: COFFEES[0],
+    selected: { name: "Espresso", mg: 63 },
+    drinkId: "espresso",
+    pendingDrink: null,
     screen: "home",
     lastFocus: null,
   };
@@ -201,7 +309,13 @@
     sheetRemaining: $("#sheetRemaining"),
     save: $("#saveCoffee"),
     coffeeGrid: $("#coffeeGrid"),
-    coffees: $$(".coffee"),
+    coffees: [],
+    drinkViews: $("#drinkViews"),
+    gridView: $('[data-drink-view="grid"]'),
+    variantView: $('[data-drink-view="variants"]'),
+    variantTitle: $("#variantTitle"),
+    variantKicker: $("#variantKicker"),
+    variantList: $("#variantList"),
     toast: $("#toast"),
   };
 
@@ -827,8 +941,123 @@
 
   /* ---------- Metainfo bottom sheetu ---------- */
 
+  function drinkById(id) {
+    return DRINKS.find((drink) => drink.id === id) || null;
+  }
+
+  function variantIsSelected(drink, variant) {
+    return (
+      state.drinkId === drink.id &&
+      state.selected &&
+      state.selected.name === variant.name &&
+      Number(state.selected.mg) === Number(variant.mg)
+    );
+  }
+
+  function mgLabel(drink) {
+    if (drink.kind === "energy") {
+      const values = drink.variants.map((variant) => variant.mg);
+      return `${Math.min(...values)}–${Math.max(...values)} mg`;
+    }
+    if (drink.variants.length > 1) {
+      return `${drink.variants[0].mg} / ${drink.variants[1].mg} mg`;
+    }
+    return `${drink.variants[0].mg} mg`;
+  }
+
+  function renderDrinkGrid() {
+    els.coffeeGrid.innerHTML = DRINKS.map((drink) => {
+      const selected = drink.id === state.drinkId;
+      const multi = drink.variants.length > 1;
+      return `<button class="coffee${selected ? " is-selected" : ""}${
+        drink.kind === "energy" ? " coffee--energy" : ""
+      }" type="button" role="radio" aria-checked="${selected}" data-drink-id="${drink.id}">
+        <span class="coffee__art"><svg class="icon"><use href="#${drink.icon}"></use></svg></span>
+        <span class="coffee__name">${drink.name}</span>
+        <span class="coffee__mg">${mgLabel(drink)}</span>
+        ${
+          multi
+            ? '<span class="coffee__more" aria-hidden="true"><svg class="icon icon--12"><use href="#i-chevron"></use></svg></span>'
+            : ""
+        }
+      </button>`;
+    }).join("");
+
+    els.coffees = $$(".coffee", els.coffeeGrid);
+  }
+
+  function updateGridSelection() {
+    els.coffees.forEach((coffee) => {
+      const selected = coffee.dataset.drinkId === state.drinkId;
+      coffee.classList.toggle("is-selected", selected);
+      coffee.setAttribute("aria-checked", String(selected));
+    });
+  }
+
+  function renderVariants(drink) {
+    state.pendingDrink = drink;
+    els.variantTitle.textContent = drink.name;
+    els.variantKicker.textContent = drink.kind === "energy" ? "Vyber značku" : "Vyber dávku";
+    els.variantList.innerHTML = drink.variants
+      .map((variant, index) => {
+        const active = variantIsSelected(drink, variant);
+        return `<button class="drink-variant${active ? " is-selected" : ""}" type="button" role="radio" aria-checked="${active}" data-variant-index="${index}">
+          <span class="drink-variant__art"><svg class="icon"><use href="#${drink.icon}"></use></svg></span>
+          <span class="drink-variant__text"><strong>${variant.name}</strong><small>${variant.mg} mg</small></span>
+          <span class="drink-variant__check"><svg class="icon icon--12"><use href="#i-check"></use></svg></span>
+        </button>`;
+      })
+      .join("");
+  }
+
+  function showView(name, options = {}) {
+    const variants = name === "variants";
+    els.gridView.hidden = variants;
+    els.variantView.hidden = !variants;
+    els.drinkViews.dataset.view = name;
+
+    if (options.scroll) els.sheet.scrollTop = 0;
+    if (options.focus) {
+      window.requestAnimationFrame(() => {
+        const target = variants
+          ? els.variantList.querySelector(".is-selected") ||
+            els.variantList.querySelector(".drink-variant")
+          : els.coffeeGrid.querySelector(".is-selected") || els.coffees[0];
+        target?.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  function selectVariant(drink, variant) {
+    state.drinkId = drink.id;
+    state.selected = { name: variant.name, mg: Number(variant.mg) };
+
+    updateGridSelection();
+    $$(".drink-variant", els.variantList).forEach((button) => {
+      const item = drink.variants[Number(button.dataset.variantIndex)];
+      const selected = item === variant;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-checked", String(selected));
+    });
+
+    renderSheetMeta();
+  }
+
+  function openDrink(drink) {
+    if (!drink) return;
+
+    if (drink.variants.length > 1) {
+      renderVariants(drink);
+      showView("variants", { scroll: true, focus: true });
+      return;
+    }
+
+    selectVariant(drink, drink.variants[0]);
+    showView("grid");
+  }
+
   function renderSheetMeta() {
-    const selected = state.selected || COFFEES[0];
+    const selected = state.selected || DRINKS[0].variants[0];
     const mg = Number(selected.mg) || 0;
     const remaining = state.limit - totalForDay(new Date()) - mg;
 
@@ -866,9 +1095,12 @@
     state.lastFocus = opener || document.activeElement;
     els.overlay.hidden = false;
 
+    showView("grid", { scroll: true });
     renderSheetMeta();
     window.requestAnimationFrame(() => {
-      ($(".coffee.is-selected") || els.coffees[0])?.focus({ preventScroll: true });
+      (els.coffeeGrid.querySelector(".is-selected") || els.coffees[0])?.focus({
+        preventScroll: true,
+      });
     });
   }
 
@@ -880,24 +1112,8 @@
     }
   }
 
-  function selectCoffee(button) {
-    if (!button) return;
-    state.selected = {
-      name: button.dataset.name,
-      mg: Number(button.dataset.mg),
-    };
-
-    els.coffees.forEach((coffee) => {
-      const selected = coffee === button;
-      coffee.classList.toggle("is-selected", selected);
-      coffee.setAttribute("aria-checked", String(selected));
-    });
-
-    renderSheetMeta();
-  }
-
   function saveCoffee() {
-    const selected = state.selected || COFFEES[0];
+    const selected = state.selected || DRINKS[0].variants[0];
     const entry = {
       id:
         typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -1002,9 +1218,23 @@
       return;
     }
 
+    if (target.closest("[data-variant-back]")) {
+      showView("grid", { scroll: true, focus: true });
+      return;
+    }
+
+    const variantButton = target.closest(".drink-variant");
+    if (variantButton) {
+      const drink = state.pendingDrink;
+      if (!drink) return;
+      const variant = drink.variants[Number(variantButton.dataset.variantIndex)];
+      if (variant) selectVariant(drink, variant);
+      return;
+    }
+
     const coffee = target.closest(".coffee");
     if (coffee) {
-      selectCoffee(coffee);
+      openDrink(drinkById(coffee.dataset.drinkId));
       return;
     }
 
@@ -1119,7 +1349,7 @@
 
   applyTheme(state.theme, { persist: false });
   els.heroDate.textContent = formatHeroDate();
-  selectCoffee(els.coffees[0]);
+  renderDrinkGrid();
   render();
   startWave();
 
