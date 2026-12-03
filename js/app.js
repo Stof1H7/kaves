@@ -179,7 +179,10 @@
     homeCups: $("#homeCups"),
     hero: $("#caffeineHero"),
     heroWave: $(".hero__wave"),
-    wavePath: $(".hero__wave path"),
+    heroLiquid: $(".hero__liquid"),
+    wavePath: $(".hero__wave .hero__wave-fill"),
+    waveCrest: $(".hero__wave .hero__wave-crest"),
+    drops: $$(".brew-drop"),
     shell: $("#app"),
     brewDrops: $("#brewDrops"),
     weekMg: $("#weekMg"),
@@ -203,15 +206,113 @@
   };
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------- Kávová hladina ---------- */
+
+  /* Vlna se nepakuje jako dlaždice, ale kreslí se každý snímek jako SVG cesta ze
+     tří nesouměřitelných složek. Každá má vlastní vlnovou délku i vlastní
+     rychlost posunu (px/s), takže hladina po kartě doopravdy teče – velké valení
+     ujíždí doprava, drobné vlnění proti nim. Amplitudu řídí naplnění, limit a
+     čerstvý dotek. */
+  const WAVE_STEPS = [
+    { waveLength: 518, speed: 21 },
+    { waveLength: 246, speed: -13.5 },
+    { waveLength: 141, speed: 27 },
+  ];
+  const BASE_AMPLITUDE_RATIO = 0.041;
+  const MIN_AMPLITUDE_PX = 9;
+  const MAX_AMPLITUDE_PX = 22;
+
+  /* Doznívání po dopadu kapky – balík vlnění, který se šíří od místa dopadu
+     oběma směry a exponenciálně slábne. */
+  const RIPPLE_SPEED = 128;
+  const RIPPLE_DECAY = 2.3;
+  const RIPPLE_WIDTH = 34;
+  const RIPPLE_WAVELENGTH = 74;
+  const RIPPLE_ONSET = 0.1;
+  const RIPPLE_PUSH = 7.6;
+  const SURGE_REACH = 122;
+  const SURGE_SECONDS = 0.8;
+
+  /* Kapka je pod hladinou až po konci sjezdu hluboko pod povrch, proto +0,2 s. */
+  const DROP_PERIOD_S = 1.4;
+  const DROP_DELAYS_S = [0, 0.42, 0.84];
+  const DRIP_SETTLE_MS =
+    Math.max(...DROP_DELAYS_S) * 1000 + (DROP_PERIOD_S + 0.2) * 1000;
+
   const wave = {
+    frame: null,
     time: 0,
     width: 1,
     height: 72,
+    baseAmplitude: 8,
     ratio: 0,
-    amplitude: 1.18,
-    frame: null,
+    amplitude: 1.1,
     lastFrame: 0,
+    /* Dotek: síla a průběh doznívání + stav dopadů jednotlivých kapek. */
+    impactX: 0,
+    impactStrength: 0,
+    impactProgress: 1,
+    drops: DROP_DELAYS_S.map((delay) => ({ delay, landed: false })),
+    dripStart: 0,
+    ripples: [],
   };
+
+  /* Balík vlnění s čelem ve vzdálenosti radius od místa dopadu. */
+  function rippleOffset(x) {
+    if (!wave.ripples.length) return 0;
+
+    let offset = 0;
+
+    for (const ripple of wave.ripples) {
+      const delta = Math.abs(x - ripple.x) - ripple.radius;
+      if (delta < -90 || delta > 90) continue;
+
+      const packet = Math.exp(-(delta * delta) / (2 * RIPPLE_WIDTH * RIPPLE_WIDTH));
+      if (packet < 0.01) continue;
+
+      const onset = Math.min(1, ripple.age / RIPPLE_ONSET);
+      offset +=
+        ripple.strength *
+        packet *
+        onset *
+        Math.exp(-ripple.age * RIPPLE_DECAY) *
+        Math.cos((delta / RIPPLE_WAVELENGTH) * Math.PI * 2);
+    }
+
+    return offset;
+  }
+
+  /* Zvednutí a pokles hladiny bezprostředně po dopadu. */
+  function surgeOffset(x) {
+    if (wave.impactProgress >= 1) return 0;
+
+    const distance = Math.abs(x - wave.impactX);
+    if (distance > SURGE_REACH) return 0;
+
+    const reach = 0.28 + 0.72 * Math.cos((distance / SURGE_REACH) * Math.PI * 0.5);
+    return wave.impactStrength * reach * Math.sin(Math.PI * wave.impactProgress);
+  }
+
+  /* Vertikální pozice hladiny pro dané x – stejný vzorec kreslí cestu i odezvu
+     po dopadu kapky. Složky se posouvají různou rychlostí, proto po sobě nikdy
+     nezůstává stejný tvar a hladina nedýchá na jednom místě. */
+  function surfaceOffsetAt(x) {
+    const t = wave.time;
+    /* Pomalá deformace mění poměr mezi velkou valenou a drobným vlněním. */
+    const morph = 0.055 * Math.sin(t * 0.19) + 0.04 * Math.cos(t * 0.13);
+    const weights = [0.44, 0.34 - morph, 0.22 + morph * 0.6];
+    let offset = 0;
+
+    for (const [index, step] of WAVE_STEPS.entries()) {
+      const phase = (x - t * step.speed) / step.waveLength + morph * index * 0.45;
+      offset += weights[index] * Math.sin(phase * Math.PI * 2);
+    }
+
+    return (
+      wave.baseAmplitude * wave.amplitude * offset + rippleOffset(x) + surgeOffset(x)
+    );
+  }
 
   /* ---------- Datum a čísla ---------- */
 
@@ -354,15 +455,26 @@
     const rect = els.heroWave.getBoundingClientRect();
     wave.width = Math.max(1, rect.width);
     wave.height = Math.max(1, rect.height);
+    wave.baseAmplitude = Math.min(
+      MAX_AMPLITUDE_PX,
+      Math.max(MIN_AMPLITUDE_PX, wave.width * BASE_AMPLITUDE_RATIO),
+      wave.height * 0.42
+    );
     renderWave();
   }
 
   function waveTarget() {
     const ratio = Math.min(1, Math.max(0, wave.ratio));
-    const fillEnergy = 1.18 - ratio * 0.22;
-    const overEnergy = els.hero.dataset.over === "true" ? 1.1 : 1;
-    const brewEnergy = els.hero.classList.contains("is-brewing") ? 1.18 : 1;
-    return fillEnergy * overEnergy * brewEnergy;
+    let target = (1.16 - ratio * 0.2) * (els.hero.dataset.over === "true" ? 1.12 : 1);
+
+    if (els.hero.classList.contains("is-brewing")) target *= 1.12;
+
+    /* Čerstvý dopad rozvlní hladinu víc, než je její běžný provoz. */
+    let energy = 0;
+    for (const ripple of wave.ripples) {
+      energy = Math.max(energy, (ripple.strength / RIPPLE_PUSH) * Math.exp(-ripple.age * RIPPLE_DECAY));
+    }
+    return target + Math.min(0.5, energy * 0.5);
   }
 
   function renderWave() {
@@ -375,29 +487,18 @@
 
     const edge = 6;
     const totalWidth = wave.width + edge * 2;
-    const segments = Math.max(20, Math.min(32, Math.round(wave.width / 17)));
+    const segments = Math.max(26, Math.min(40, Math.round(wave.width / 12)));
     const step = totalWidth / segments;
-    const baseAmplitude = Math.min(10, Math.max(5, wave.width * 0.021));
-    const amplitude = baseAmplitude * wave.amplitude;
     const center = wave.height / 2;
-    const time = wave.time;
     const points = [];
 
     for (let i = 0; i <= segments; i += 1) {
       const x = -edge + i * step;
-      const phase = (x / wave.width) * Math.PI * 2;
-      const y =
-        center +
-        amplitude *
-          (Math.sin(phase * 0.73 + time * 0.27) * 0.6 +
-            Math.sin(phase * 1.51 - time * 0.39) * 0.29 +
-            Math.sin(phase * 2.63 + time * 0.57) * 0.11);
-
-      points.push([x, y]);
+      points.push([x, center + surfaceOffsetAt(x)]);
     }
 
     const rounded = (value) => Math.round(value * 100) / 100;
-    let d = `M${rounded(points[0][0])},${rounded(points[0][1])}`;
+    let curve = `M${rounded(points[0][0])},${rounded(points[0][1])}`;
 
     for (let i = 0; i < points.length - 1; i += 1) {
       const previous = points[i - 1] || points[i];
@@ -405,16 +506,96 @@
       const end = points[i + 1];
       const next = points[i + 2] || end;
 
-      d += `C${rounded(start[0] + (end[0] - previous[0]) / 6)},${rounded(
+      curve += `C${rounded(start[0] + (end[0] - previous[0]) / 6)},${rounded(
         start[1] + (end[1] - previous[1]) / 6
       )} ${rounded(end[0] - (next[0] - start[0]) / 6)},${rounded(
         end[1] - (next[1] - start[1]) / 6
       )} ${rounded(end[0])},${rounded(end[1])}`;
     }
 
-    const bottom = rounded(wave.height);
-    d += `L${rounded(points.at(-1)[0])},${bottom} L${rounded(points[0][0])},${bottom} Z`;
-    els.wavePath.setAttribute("d", d);
+    const left = rounded(points[0][0]);
+    const right = rounded(points.at(-1)[0]);
+    /* Pás kávy sahá hlouběji, než začíná podkladový gradient (56 px) – jinak
+       by se nad hladinou objevila rovná hrana staré animace. */
+    const bottom = rounded(wave.height + 28);
+
+    els.wavePath.setAttribute("d", `${curve}L${right},${bottom} L${left},${bottom} Z`);
+    if (els.waveCrest) els.waveCrest.setAttribute("d", curve);
+  }
+
+  /* Dozvuk dopadu je jen v samotné hladině – vlna se v místě dotyku ohne a
+     rozejde se od něj do stran. Žádné kreslené prstence nad hladinou. */
+  function makeRipple(x, strength) {
+    if (reducedMotion.matches) return;
+
+    /* Souběžně stačí čtyři vlnky, starší se zahazují. */
+    if (wave.ripples.length >= 4) wave.ripples.shift();
+
+    wave.ripples.push({ x, strength, age: 0, radius: 0 });
+    wave.impactX = x;
+    wave.impactStrength = strength * 0.62;
+    wave.impactProgress = 0;
+  }
+
+  function advanceRipples(delta) {
+    if (!wave.ripples.length && wave.impactProgress >= 1) return;
+
+    for (let i = wave.ripples.length - 1; i >= 0; i -= 1) {
+      const ripple = wave.ripples[i];
+      ripple.age += delta;
+      ripple.radius = RIPPLE_SPEED * ripple.age;
+
+      if (ripple.age * RIPPLE_DECAY > 4.6) wave.ripples.splice(i, 1);
+    }
+
+    if (wave.impactProgress < 1) {
+      wave.impactProgress = Math.min(1, wave.impactProgress + delta / SURGE_SECONDS);
+    }
+  }
+
+  /* Hladina je horní hrana tekutiny – přesně tam, kde kapka končí. Počítá se z
+     reálného rámečku, takže dopad sedí i během plynulého doběhnutí hladiny. */
+  function surfaceLineY() {
+    if (!els.heroLiquid) return els.hero.getBoundingClientRect().bottom;
+    return els.heroLiquid.getBoundingClientRect().top;
+  }
+
+  /* Kapka dopadla ve chvíli, kdy její spodní okraj klesne pod hladinu. Hodnotí se
+     i zpoždění animace, takže každý ze tří proudů má svůj vlastní okamžik. */
+  function checkDripLandings(now) {
+    if (reducedMotion.matches || !els.hero.classList.contains("is-brewing")) return;
+
+    const heroRect = els.hero.getBoundingClientRect();
+    if (heroRect.height <= 0) return;
+
+    const surfaceY = surfaceLineY();
+    const elapsed = now - wave.dripStart;
+
+    els.drops.forEach((element, index) => {
+      const drop = wave.drops[index];
+      if (!drop || drop.landed) return;
+
+      /* Kapka startuje až po svém zpoždění, předtím nemá smysl ji sledovat. */
+      if (elapsed < drop.delay * 1000) return;
+
+      const rect = element.getBoundingClientRect();
+      if (rect.height <= 0 || rect.bottom < surfaceY) return;
+
+      drop.landed = true;
+      makeRipple(
+        rect.left + rect.width / 2 - (els.heroWave?.getBoundingClientRect().left ?? heroRect.left),
+        RIPPLE_PUSH * (1 - index * 0.16)
+      );
+    });
+  }
+
+  function resetDrip() {
+    for (const drop of wave.drops) drop.landed = false;
+    wave.dripStart = performance.now();
+
+    wave.ripples.length = 0;
+    wave.impactProgress = 1;
+    wave.impactStrength = 0;
   }
 
   function animateWave(timestamp) {
@@ -424,8 +605,11 @@
     wave.lastFrame = timestamp;
     wave.time += delta;
 
+    checkDripLandings(timestamp);
+    advanceRipples(delta);
+
     const target = waveTarget();
-    wave.amplitude += (target - wave.amplitude) * Math.min(1, delta * 2.4);
+    wave.amplitude += (target - wave.amplitude) * Math.min(1, delta * 2.6);
     renderWave();
 
     wave.frame = window.requestAnimationFrame(animateWave);
@@ -453,6 +637,7 @@
     window.cancelAnimationFrame(wave.frame);
     wave.frame = null;
     wave.lastFrame = 0;
+    resetDrip();
   }
 
   function renderHistory() {
@@ -671,15 +856,30 @@
     els.hero.classList.add("is-sipping", "is-brewing");
     els.brewDrops.classList.add("is-brewing");
 
+    resetDrip();
+
     window.clearTimeout(pulseHero.timer);
     window.clearTimeout(pulseHero.brewTimer);
     pulseHero.timer = window.setTimeout(() => {
       els.hero.classList.remove("is-sipping");
     }, 900);
-    pulseHero.brewTimer = window.setTimeout(() => {
-      els.hero.classList.remove("is-brewing");
-      els.brewDrops.classList.remove("is-brewing");
-    }, 2300);
+
+    /* Animace nehasne uprostřed letu: kapce trvá 1,4 s, než prolétne od rámečku
+       ke hladině, a počkat musí i poslední kapka, až se pod ni noří. */
+    pulseHero.brewTimer = window.setTimeout(finishDrip, DRIP_SETTLE_MS);
+  }
+
+  /* Jistka – dokud není každá kapka pod hladinou, kapky nezhasínají. */
+  function finishDrip(attempt = 0) {
+    const pending = wave.drops.some((drop) => !drop.landed);
+
+    if (pending && attempt < 12 && wave.frame && !reducedMotion.matches) {
+      pulseHero.brewTimer = window.setTimeout(() => finishDrip(attempt + 1), 180);
+      return;
+    }
+
+    els.hero.classList.remove("is-brewing");
+    els.brewDrops.classList.remove("is-brewing");
   }
 
   function showToast(message) {

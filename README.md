@@ -65,15 +65,22 @@ klasické zaoblení).
 ## Kávová hladina
 
 Celé pozadí horního sektoru se plní kávou podle poměru dnešního kofeinu k nastavenému
-limitu. Hladina se plynule zvedá a její povrch tvoří jediná vyhlazená SVG vlna. Vlna
-vzniká z několika frekvencí s různými rychlostmi, takže se nepravidelně mění a stejný
-tvar se nepaková do očí; její konce jsou přesně ukotvené u levého a pravého okraje.
-Amplituda se přizpůsobuje naplnění a během zápisu se na chvíli zvýrazní. Uvnitř
-stoupají jemné bubliny. Aktuální množství, limit a zbývající kofein jsou rozložené přes
-celý indikátor. Po překročení limitu se káva přebarví do výstražných vínových tónů.
-Po zápisu padají ze středového bodu horního okraje tři větší kapky bez lesku, ve
-stejné barvě, jakou má povrch kávy. Při `prefers-reduced-motion` se vlna vykreslí
-jen v klidné statické poloze.
+limitu. Hladina se plynule zvedá a její povrch tvoří jediná vyhlazená SVG vlna: tři
+postupující složky s různou vlnovou délkou a fázovou rychlostí (jedna jede proti
+ostatním) a pomalá deformace, která mění jejich poměr. Tvar se proto nikdy neopakuje
+a stejný kopec se na obrazovce neobjeví dvakrát; konce vlny jsou ukotvené u obou
+okrajů. Amplituda se přizpůsobuje naplnění a během zápisu se na chvíli zvýrazní, po
+horní hraně jde světlý lem, takže je vlna čitelná i při nízké hladině. Podkladový
+gradient hloubky začíná až pod nejhlubším propadem vlny, aby za vlnami neprosvítala
+rovná hrana původní hladiny. Uvnitř stoupají jemné bubliny; aktuální množství, limit
+a zbývající kofein jsou rozložené přes celý indikátor. Po překročení limitu se káva
+přebarví do výstražných vínových tónů.
+
+Po zápisu padají ze středového bodu horního okraje tři větší matné kapky přesně v
+barvě povrchu. Proletí za hlavičkou s logem a datem (ta je jediná vrstva nad kapkami)
+a zmizí až pod hladinou; každý dopad hladinu v místě dotyku ohne a rozešle od něj
+krátký rozruch. Při `prefers-reduced-motion` se vlna vykreslí jen v klidné statické
+poloze a kapky se nepřehrávají.
 
 ## Loading screen
 

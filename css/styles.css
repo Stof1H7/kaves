@@ -269,7 +269,10 @@ p {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  animation: screenIn 0.42s var(--ease-out) both;
+  /* `backwards` (ne `both`) – po dojetí animace nesmí na .screen zůstat
+     transform, jinak by vytvořil stacking context a hlavička by se nedostala
+     nad kapky. */
+  animation: screenIn 0.42s var(--ease-out) backwards;
 }
 
 .screen::-webkit-scrollbar {
@@ -306,7 +309,6 @@ p {
   border-radius: 36px;
   corner-shape: squircle;
   overflow: hidden;
-  isolation: isolate;
   color: var(--cream);
   border: 1px solid rgba(255, 240, 224, 0.16);
   background:
@@ -317,6 +319,14 @@ p {
     0 2px 8px rgba(42, 13, 18, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+}
+
+.hero__paint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  pointer-events: none;
 }
 
 .hero__coffee {
@@ -332,14 +342,18 @@ p {
   position: absolute;
   inset: 0;
   overflow: visible;
+  /* Hladinu kreslí SVG; podklad je odsazený pod nejhlubší propad vlny, aby za
+     vlnami nekoukala rovná hrana staré hladiny. Odsazení i přebarvení pásu
+     drží stejnou barvu, takže šev není vidět. */
   background: linear-gradient(
-    180deg,
-    var(--coffee-wave) 0%,
-    var(--coffee-wave) 10%,
-    var(--coffee-mid) 52%,
-    var(--coffee-deep) 82%,
-    var(--coffee-dark) 100%
-  );
+      180deg,
+      var(--coffee-wave) 0%,
+      var(--coffee-wave) 10%,
+      var(--coffee-mid) 52%,
+      var(--coffee-deep) 82%,
+      var(--coffee-dark) 100%
+    )
+    0 56px / 100% calc(100% - 56px) no-repeat;
   opacity: 1;
   transform: translateY(calc(100% - var(--coffee-level)));
   transition:
@@ -364,6 +378,19 @@ p {
 
 .hero__wave path {
   fill: var(--coffee-wave);
+}
+
+/* Světlý lem po horní hraně hladiny – díky němu je vlnění zřetelné i při
+   nízké hladině a po dopadu kapky se obnoví spolu s vlnou. */
+.hero__wave .hero__wave-crest {
+  fill: none;
+  stroke: rgba(246, 219, 183, 0.42);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.hero[data-over="true"] .hero__wave-crest {
+  stroke: rgba(255, 190, 168, 0.4);
 }
 
 .hero__bubble {
@@ -426,12 +453,21 @@ p {
   overflow: hidden;
   border-radius: inherit;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.22s var(--ease-out);
+  /* Viditelnost se vypne až po doznění-průhlednosti, takže kapky blednou plynule
+     a mimo zápis vůbec nezatěžují vykreslování. */
+  transition:
+    opacity 0.22s var(--ease-out),
+    visibility 0.22s linear;
 }
 
 .brew-drops.is-brewing {
   opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.22s var(--ease-out),
+    visibility 0s;
 }
 
 .brew-stream {
@@ -444,6 +480,7 @@ p {
 }
 
 .brew-drop {
+  --drop-delay: 0s;
   position: absolute;
   top: 0;
   left: 0;
@@ -453,7 +490,11 @@ p {
   border-radius: 48% 48% 52% 52% / 64% 64% 38% 38%;
   background: var(--coffee-wave);
   opacity: 0;
-  animation: espresso-drip 1.4s cubic-bezier(0.45, 0.02, 0.73, 0.42) infinite;
+}
+
+/* Animace běží jen během zápisu – každá káva začíná od rámečku, ne uprostřed letu. */
+.brew-drops.is-brewing .brew-drop {
+  animation: espresso-drip 1.4s cubic-bezier(0.45, 0.02, 0.73, 0.42) var(--drop-delay) infinite;
 }
 
 .brew-drops[data-over="true"] .brew-drop {
@@ -461,11 +502,11 @@ p {
 }
 
 .brew-drop--second {
-  animation-delay: 0.45s;
+  --drop-delay: 0.42s;
 }
 
 .brew-drop--third {
-  animation-delay: 0.9s;
+  --drop-delay: 0.84s;
 }
 
 .hero[data-over="true"] {
@@ -514,9 +555,11 @@ p {
   pointer-events: none;
 }
 
+/* Hlavička (logo + datum) je jediná vrstva uvnitř telefonu, která je NAD
+   kapkami. Funguje jen proto, že žádný rodič nevytváří stacking context. */
 .hero__top {
   position: relative;
-  z-index: 3;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2442,10 +2485,13 @@ p {
   }
 }
 
+/* Cíl pádu je 124 % výšky proudu: kapka neskončí na hladině, ale noří se pod ni.
+   Hladina leží vždy na 100 % dráhy (což je díky zrychlené křivce ~91 % času),
+   takže blednutí od 90 % startuje přesně u povrchu a pokračuje pod ním. */
 @keyframes espresso-drip {
   0% {
     opacity: 0;
-    top: 0%;
+    top: 0;
     transform: translate(-50%, -105%);
   }
   5% {
@@ -2454,12 +2500,14 @@ p {
   14% {
     transform: translate(-50%, -50%);
   }
-  92% {
+  /* Hladina je na 100 % dráhy (křivka je zrychlená, proto až ~91 % času),
+     takže klesání probíhá až pod povrchem – kapka nezmizí ve vzduchu. */
+  90% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    top: 100%;
+    top: 124%;
     transform: translate(-50%, -50%);
   }
 }
