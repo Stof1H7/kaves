@@ -78,9 +78,11 @@ přebarví do výstražných vínových tónů.
 
 Po zápisu padají ze středového bodu horního okraje tři větší matné kapky přesně v
 barvě povrchu. Proletí za hlavičkou s logem a datem (ta je jediná vrstva nad kapkami)
-a zmizí až pod hladinou; každý dopad hladinu v místě dotyku ohne a rozešle od něj
-krátký rozruch. Při `prefers-reduced-motion` se vlna vykreslí jen v klidné statické
-poloze a kapky se nepřehrávají.
+a zmizí až pod hladinou; každá se přehraje jen jednou, takže žádná nezmizí uprostřed
+pádu. Hladina přitom nestoupne skokem: zůstane na hodnotě před zápisem a zvedne se
+vždy o třetinu přírůstku, když kapka dopadne. Každý dopad hladinu v místě dotyku ohne
+a rozešle od něj krátký rozruch. Při `prefers-reduced-motion` se vlna vykreslí jen
+v klidné statické poloze a kapky se nepřehrávají.
 
 ## Loading screen
 

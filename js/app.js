@@ -258,6 +258,20 @@
     ripples: [],
   };
 
+  /* Hladina po zápisu nestoupne skokem: drží se na hodnotě před zápisem a
+     zvedá se až s každou kapkou, která dopadne. `shown` je to, co je právě
+     na obrazovce, `target` skutečný součet dne. */
+  const fill = {
+    active: false,
+    pending: false,
+    shown: 0,
+    from: 0,
+    to: 0,
+    steps: 0,
+    done: 0,
+    target: 0,
+  };
+
   /* Balík vlnění s čelem ve vzdálenosti radius od místa dopadu. */
   function rippleOffset(x) {
     if (!wave.ripples.length) return 0;
@@ -409,7 +423,18 @@
     const level = Math.min(100, Math.max(0, ratio * 100));
     wave.ratio = Math.min(1, Math.max(0, ratio));
 
-    els.hero.style.setProperty("--coffee-level", `${level}%`);
+    /* Během kapání hladina drží rozehranou hodnotu – na skutečný součet ji
+       dorovnají až dopady kapek. */
+    fill.target = level;
+    if (fill.pending && !reducedMotion.matches) {
+      /* Čerstvý zápis: hladina zůstane tam, kde byla, a začne stoupat až
+         s první kapkou (beginFill v pulseHero). */
+      fill.pending = false;
+    } else if (!fill.active) {
+      fill.pending = false;
+      setLevel(level);
+    }
+
     els.hero.dataset.over = String(mg > state.limit);
     els.brewDrops.dataset.over = els.hero.dataset.over;
     els.hero.dataset.empty = String(mg === 0);
@@ -447,6 +472,47 @@
     const surfaceY = heroRect.top - shellRect.top + heroRect.height * (1 - level / 100);
 
     els.brewDrops.style.setProperty("--brew-surface-y", `${Math.max(0, surfaceY).toFixed(1)}px`);
+  }
+
+  /* Nastaví hladinu i proud kapek na stejnou hodnotu; přechod délky dělá CSS,
+     takže i skokové zavolání vypadá jako plynulé zvednutí. */
+  function setLevel(percent) {
+    if (!els.hero) return;
+
+    const value = Math.min(100, Math.max(0, percent));
+    fill.shown = value;
+    els.hero.style.setProperty("--coffee-level", `${value}%`);
+    syncBrewSurface();
+  }
+
+  /* Po zápisu: hladina startuje tam, kde byla, a roste po dopadech kapek. */
+  function beginFill(target, steps = DROP_DELAYS_S.length) {
+    fill.from = fill.shown;
+    fill.to = Math.max(fill.from, target);
+    fill.steps = Math.max(1, steps);
+    fill.done = 0;
+    fill.active = fill.to - fill.from > 0.05;
+
+    if (!fill.active) setLevel(target);
+  }
+
+  /* Jeden dopad = jeden díl cesty nahoru. */
+  function advanceFill() {
+    if (!fill.active) return;
+
+    fill.done += 1;
+    const progress = Math.min(1, fill.done / fill.steps);
+    setLevel(fill.from + (fill.to - fill.from) * progress);
+
+    if (progress >= 1) fill.active = false;
+  }
+
+  /* Přerušené kapání (jiná obrazovka, skrytá karta) hladinu dorovná. */
+  function finishFill() {
+    if (!fill.active) return;
+
+    fill.active = false;
+    setLevel(fill.target);
   }
 
   function syncWaveSize() {
@@ -586,6 +652,7 @@
         rect.left + rect.width / 2 - (els.heroWave?.getBoundingClientRect().left ?? heroRect.left),
         RIPPLE_PUSH * (1 - index * 0.16)
       );
+      advanceFill();
     });
   }
 
@@ -637,6 +704,7 @@
     window.cancelAnimationFrame(wave.frame);
     wave.frame = null;
     wave.lastFrame = 0;
+    finishFill();
     resetDrip();
   }
 
@@ -844,6 +912,9 @@
     storage.write(STORAGE.entries, state.entries);
 
     closeSheet();
+    /* Hladina se nezvedne hned: render jen zapíše cíl, nahoru ji vytáhnou
+       dopady kapek v pulseHero(). */
+    fill.pending = true;
     render();
     pulseHero();
     showToast(`${entry.name} zapsáno · ${entry.mg} mg`);
@@ -857,6 +928,14 @@
     els.brewDrops.classList.add("is-brewing");
 
     resetDrip();
+    /* Bez animace nemá smysl čekat na dopady – hladina se dorovná hned. */
+    if (reducedMotion.matches) {
+      fill.active = false;
+      fill.pending = false;
+      setLevel(fill.target);
+    } else {
+      beginFill(fill.target);
+    }
 
     window.clearTimeout(pulseHero.timer);
     window.clearTimeout(pulseHero.brewTimer);
@@ -880,6 +959,7 @@
 
     els.hero.classList.remove("is-brewing");
     els.brewDrops.classList.remove("is-brewing");
+    finishFill();
   }
 
   function showToast(message) {
